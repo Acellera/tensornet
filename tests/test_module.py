@@ -23,7 +23,7 @@ def test_create_model(model_name):
 
 
 def test_load_model():
-    checkpoint = join(dirname(dirname(__file__)), "tests", "example.ckpt")
+    checkpoint = join(dirname(dirname(__file__)), "tests", "example_tensornet.ckpt")
     load_model(checkpoint)
 
 
@@ -105,8 +105,6 @@ def test_dummy_train(model_name, use_atomref, precision, tmpdir):
         accelerator = "cpu"
 
     extra_args = {}
-    if model_name != "tensornet":
-        extra_args["num_heads"] = 2
 
     args = load_example_args(
         model_name,

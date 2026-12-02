@@ -9,7 +9,7 @@ from utils import load_example_args, DummyDataset
 
 
 def test_datamodule_create(tmpdir):
-    args = load_example_args("graph-network")
+    args = load_example_args("tensornet")
     args["train_size"] = 800
     args["val_size"] = 100
     args["test_size"] = 100
@@ -30,7 +30,7 @@ def test_datamodule_create(tmpdir):
 
 
 def test_dataloader_get(tmpdir):
-    args = load_example_args("graph-network")
+    args = load_example_args("tensornet")
     args["train_size"] = 800
     args["val_size"] = 100
     args["test_size"] = 100
@@ -55,7 +55,7 @@ def test_dataloader_get(tmpdir):
 @mark.parametrize("energy,forces", [(True, True), (True, False), (False, True)])
 @mark.parametrize("has_atomref", [True, False])
 def test_datamodule_standardize(energy, forces, has_atomref, tmpdir):
-    args = load_example_args("graph-network")
+    args = load_example_args("tensornet")
     args["standardize"] = True
     args["train_size"] = 80
     args["val_size"] = 10

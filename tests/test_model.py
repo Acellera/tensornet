@@ -283,7 +283,7 @@ def test_forward_output(model_name, output_model, overwrite_reference=False):
     pl.seed_everything(1234)
 
     # create model and sample batch
-    derivative = output_model in ["Scalar", "EquivariantScalar"]
+    derivative = output_model == "Scalar"
     args = load_example_args(
         model_name,
         remove_prior=True,
@@ -335,7 +335,7 @@ def test_gradients(model_name):
     precision = 64
     output_model = "Scalar"
     # create model and sample batch
-    derivative = output_model in ["Scalar", "EquivariantScalar"]
+    derivative = output_model == "Scalar"
     args = load_example_args(
         model_name,
         remove_prior=True,
@@ -353,7 +353,7 @@ def test_gradients(model_name):
 
 
 def test_ensemble():
-    ckpts = [join(dirname(dirname(__file__)), "tests", "example.ckpt")] * 3
+    ckpts = [join(dirname(dirname(__file__)), "tests", "example_tensornet.ckpt")] * 3
     model = load_model(ckpts[0])
     ensemble_model = load_model(ckpts, return_std=True)
     z, pos, batch = create_example_batch(n_atoms=5)

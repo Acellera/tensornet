@@ -163,7 +163,7 @@ def test_multiple_priors(dtype):
     dataset = DummyDataset(has_atomref=True)
     config_file = join(dirname(__file__), "priors.yaml")
     args = load_example_args(
-        "equivariant-transformer", config_file=config_file, dtype=dtype
+        "tensornet", config_file=config_file, dtype=dtype
     )
     prior_models = create_prior_models(args, dataset)
     args["prior_args"] = [p.get_init_args() for p in prior_models]

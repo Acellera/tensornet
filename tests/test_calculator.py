@@ -19,7 +19,7 @@ def test_compare_forward(box, use_cuda_graphs):
 
     if use_cuda_graphs and not torch.cuda.is_available():
         pytest.skip("CUDA not available")
-    checkpoint = join(dirname(dirname(__file__)), "tests", "example.ckpt")
+    checkpoint = join(dirname(dirname(__file__)), "tests", "example_tensornet.ckpt")
     args = {
         "model": "tensornet",
         "embedding_dimension": 128,
@@ -65,7 +65,7 @@ def test_compare_forward(box, use_cuda_graphs):
 
 
 def test_compare_forward_multiple():
-    checkpoint = join(dirname(dirname(__file__)), "tests", "example.ckpt")
+    checkpoint = join(dirname(dirname(__file__)), "tests", "example_tensornet.ckpt")
     z1, pos1, _ = create_example_batch(multiple_batches=False)
     z2, pos2, _ = create_example_batch(multiple_batches=False)
     calc = External(checkpoint, torch.stack([z1, z2], dim=0))
