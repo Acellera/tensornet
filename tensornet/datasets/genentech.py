@@ -43,7 +43,7 @@ class GenentechTorsions(MemmappedDataset):
             transform,
             pre_transform,
             pre_filter,
-            properties=("y"),
+            properties=("y",),
         )
 
     @property
