@@ -3,8 +3,6 @@
 # (See accompanying file README.md file or copy at http://opensource.org/licenses/MIT)
 
 __all_models__ = [
-    "graph-network",
-    "transformer",
-    "equivariant-transformer",
     "tensornet",
+    "tensornet2",
 ]
