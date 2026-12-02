@@ -4,10 +4,11 @@ Neural Network Potentials
 =========================
 
 
-.. figure:: img/tmdnet_model.*	    
+.. figure:: img/tensornet_model.*
    :align: center
-      
-   Schematic representation of the TensorNet model.
+   :width: 560px
+
+   Schematic representation of a TensorNet model (:py:class:`TensorNetModel <tensornet.models.model.TensorNetModel>`). Dashed purple paths are used by TensorNet2 only: per-atom charges for Coulomb output models such as ``ScalarPlusWeightedCoulomb``, and the optional ZBL repulsion energy, which is added to the per-atom prediction.
 
 
 In TensorNet a model, abstracted by the :py:mod:`tensornet.models.model.TensorNetModel` class, is composed of three main components:
