@@ -220,23 +220,18 @@ def load_model(filepath, args=None, device="cpu", return_std=False, **kwargs):
             model.prior_model[-1].enable = True
 
     state_dict = {re.sub(r"^model\.", "", k): v for k, v in ckpt["state_dict"].items()}
-    # In ET, before we had output_model.output_network.{0,1}.update_net.[0-9].{weight,bias}
-    # Now we have output_model.output_network.{0,1}.update_net.layers.[0-9].{weight,bias}
-    # In other models, we had output_model.output_network.{0,1}.{weight,bias},
-    # which is now output_model.output_network.layers.{0,1}.{weight,bias}
-    # This change was introduced in https://github.com/torchmd/torchmd-net/pull/314
-    patterns = [
-        (
-            r"output_model.output_network.(\d+).update_net.(\d+).",
-            r"output_model.output_network.\1.update_net.layers.\2.",
-        ),
-        (
+    # Before https://github.com/torchmd/torchmd-net/pull/314 the output MLP was stored as
+    # output_model.output_network.{0,2}.{weight,bias}; it is now
+    # output_model.output_network.layers.{0,2}.{weight,bias}. TensorNet checkpoints
+    # saved between June 2023 and April 2024 use the old names.
+    state_dict = {
+        re.sub(
             r"output_model.output_network.([02]).(weight|bias)",
             r"output_model.output_network.layers.\1.\2",
-        ),
-    ]
-    for p in patterns:
-        state_dict = {re.sub(p[0], p[1], k): v for k, v in state_dict.items()}
+            k,
+        ): v
+        for k, v in state_dict.items()
+    }
 
     # Backward compatibility: box was changed from class attribute to registered buffer
     # Old checkpoints don't have the box buffer, so add it with default value
