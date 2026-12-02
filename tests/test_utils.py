@@ -3,7 +3,7 @@
 # (See accompanying file README.md file or copy at http://opensource.org/licenses/MIT)
 
 from os.path import join, exists
-from pytest import mark, raises
+from pytest import mark, raises, warns
 import torch
 from tensornet.utils import make_splits
 
@@ -98,3 +98,34 @@ def test_removed_args_are_ignored(tmpdir):
         f.write("model: tensornet\nnot_an_argument: 1\n")
     with raises(ValueError):
         get_argparse().parse_args(["--conf", conf])
+
+
+def test_old_tensornet2_checkpoint_gets_q_dim_0(tmpdir):
+    from tensornet.scripts.train import get_argparse
+
+    ckpt = join(tmpdir, "model.ckpt")
+    hparams = join(tmpdir, "hparams.yaml")
+
+    # saved before --q-dim existed: falls back to the q_dim it was trained with
+    with open(hparams, "w") as f:
+        f.write("model: tensornet2\n")
+    with warns(UserWarning, match="q_dim=0"):
+        args = get_argparse().parse_args(["--load-model", ckpt])
+    assert args.q_dim == 0
+
+    # q_dim saved in the checkpoint is used as is
+    with open(hparams, "w") as f:
+        f.write("model: tensornet2\nq_dim: 16\n")
+    assert get_argparse().parse_args(["--load-model", ckpt]).q_dim == 16
+
+    # an explicit --q-dim after --load-model still wins
+    with open(hparams, "w") as f:
+        f.write("model: tensornet2\n")
+    with warns(UserWarning):
+        args = get_argparse().parse_args(["--load-model", ckpt, "--q-dim", "8"])
+    assert args.q_dim == 8
+
+    # TensorNet checkpoints are not touched
+    with open(hparams, "w") as f:
+        f.write("model: tensornet\n")
+    assert get_argparse().parse_args(["--load-model", ckpt]).q_dim == 16

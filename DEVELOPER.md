@@ -59,12 +59,14 @@ class MyModule(nn.Module):
 
 **5.** Add an example configuration file to `examples/` that uses your model.
 
-**6.** The tests build every model from `examples/TensorNet-QM9.yaml` (see `tests/utils.py::load_example_args`). If your model needs parameters that are not in that file, make `load_example_args` use your configuration file for your model. For instance:
+**6.** The tests build TensorNet from `examples/TensorNet-QM9.yaml` and TensorNet2 from `examples/TensorNet2-QM9.yaml` (see `tests/utils.py::load_example_args`). If your model needs parameters that are not in these files, make `load_example_args` use your configuration file for your model. For instance:
 
 ```python
     if config_file is None:
         if model_name == "mymodule":
             config_file = join(dirname(dirname(__file__)), "examples", "MyModule-QM9.yaml")
+        elif model_name == "tensornet2":
+            config_file = join(dirname(dirname(__file__)), "examples", "TensorNet2-QM9.yaml")
         else:
             config_file = join(dirname(dirname(__file__)), "examples", "TensorNet-QM9.yaml")
 ```

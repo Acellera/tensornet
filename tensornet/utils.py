@@ -322,6 +322,14 @@ class LoadFromCheckpoint(argparse.Action):
         with open(hparams_path, "r") as f:
             config = yaml.load(f, Loader=yaml.FullLoader)
         _drop_removed_args(config, namespace, "the model checkpoint")
+        # TensorNet2 checkpoints saved before the --q-dim option existed were built with
+        # q_dim=0 (create_model's fallback), while the option now defaults to 16.
+        if config.get("model") == "tensornet2" and "q_dim" not in config:
+            rank_zero_warn(
+                "The model checkpoint has no 'q_dim' (saved before the --q-dim option "
+                "existed); using q_dim=0, the value it was trained with."
+            )
+            config["q_dim"] = 0
         for key in config.keys():
             if key not in namespace and key != "prior_args":
                 raise ValueError(f"Unknown argument in the model checkpoint: {key}")
