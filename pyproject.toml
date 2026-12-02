@@ -1,5 +1,5 @@
 [project]
-name = "torchmd-net"
+name = "tensornet"
 description = "TorchMD-NET provides state-of-the-art neural networks potentials for biomolecular systems"
 authors = [{ name = "Acellera", email = "info@acellera.com" }]
 readme = "README.md"
@@ -27,12 +27,12 @@ dependencies = [
 "Bug Tracker" = "https://github.com/torchmd/torchmd-net/issues"
 
 [project.scripts]
-torchmd-train = "torchmdnet.scripts.train:main"
+tensornet-train = "tensornet.scripts.train:main"
 
 [tool.setuptools_scm]
 
 [tool.setuptools.packages.find]
-include = ["torchmdnet*"]
+include = ["tensornet*"]
 
 [build-system]
 requires = ["setuptools>=78", "setuptools-scm>=8"]

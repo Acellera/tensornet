@@ -3,7 +3,7 @@ import psutil
 import numpy as np
 from pytest import mark
 from os.path import join
-from torchmdnet.datasets.mdcath import MDCATH
+from tensornet.datasets.mdcath import MDCATH
 from torch_geometric.loader import DataLoader
 from tqdm import tqdm
 

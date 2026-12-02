@@ -5,6 +5,6 @@ API Reference
    :toctree: generated
    :recursive:
 
-   torchmdnet
+   tensornet
 
    

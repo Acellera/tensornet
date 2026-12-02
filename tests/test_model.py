@@ -8,10 +8,10 @@ import pickle
 from os.path import exists, dirname, join
 import torch
 import lightning as pl
-from torchmdnet import models
-from torchmdnet.models.model import create_model, load_model
-from torchmdnet.models import output_modules
-from torchmdnet.models.utils import dtype_mapping
+from tensornet import models
+from tensornet.models.model import create_model, load_model
+from tensornet.models import output_modules
+from tensornet.models.utils import dtype_mapping
 
 from utils import load_example_args, create_example_batch
 

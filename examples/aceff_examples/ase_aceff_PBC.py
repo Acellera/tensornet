@@ -4,7 +4,7 @@ import time
 import sys
 import ase
 from ase.io import read
-from torchmdnet.calculators import TMDNETCalculator
+from tensornet.calculators import TMDNETCalculator
 
 # The AceFFs models are available from HuggingFace under an Apache2.0 license
 from huggingface_hub import hf_hub_download

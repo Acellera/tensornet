@@ -5,8 +5,8 @@
 import pytest
 from pytest import mark
 import torch
-from torchmdnet import models
-from torchmdnet.models.model import create_model
+from tensornet import models
+from tensornet.models.model import create_model
 
 from utils import load_example_args, create_example_batch
 

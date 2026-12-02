@@ -15,7 +15,7 @@ from openmm.app import PDBFile, StateDataReporter, Simulation
 from openmm import Platform, System
 from openmm import LangevinMiddleIntegrator
 from openmm.unit import *
-from torchmdnet.models.model import load_model
+from tensornet.models.model import load_model
 
 
 # This is a wrapper that links an OpenMM Force with a TorchMD-Net model
@@ -26,7 +26,7 @@ class Wrapper(torch.nn.Module):
         self.embeddings = embeddings
         # Load a model checkpoint from a previous training run.
         # You can generate the checkpoint using the examples in this folder, for instance:
-        # torchmd-train --conf TensorNet-ANI1X.yaml
+        # tensornet-train --conf TensorNet-ANI1X.yaml
 
         # OpenMM will compute the forces by backpropagating the energy,
         # so we can load the model with derivative=False

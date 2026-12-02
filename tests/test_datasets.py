@@ -8,8 +8,8 @@ from pytest import mark, raises
 from os.path import join
 import numpy as np
 import psutil
-from torchmdnet.datasets import Custom, HDF5, Ace
-from torchmdnet.utils import write_as_hdf5
+from tensornet.datasets import Custom, HDF5, Ace
+from tensornet.utils import write_as_hdf5
 from torch_geometric.loader import DataLoader
 import h5py
 import glob

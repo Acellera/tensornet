@@ -4,7 +4,7 @@
 
 from pytest import mark, raises
 import torch
-from torchmdnet.models.utils import OptimizedDistance
+from tensornet.models.utils import OptimizedDistance
 
 
 @mark.parametrize("cutoff_lower", [0, 2])

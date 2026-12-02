@@ -6,11 +6,11 @@ import pytest
 from pytest import mark
 import torch
 import lightning as pl
-from torchmdnet import models
-from torchmdnet.models.model import create_model, create_prior_models
-from torchmdnet.module import LNNP
-from torchmdnet.priors import Atomref, LearnableAtomref, D2, ZBL, Coulomb
-from torchmdnet.models.utils import scatter
+from tensornet import models
+from tensornet.models.model import create_model, create_prior_models
+from tensornet.module import LNNP
+from tensornet.priors import Atomref, LearnableAtomref, D2, ZBL, Coulomb
+from tensornet.models.utils import scatter
 from utils import load_example_args, create_example_batch, DummyDataset
 from os.path import dirname, join
 import tempfile

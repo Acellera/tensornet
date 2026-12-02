@@ -79,10 +79,10 @@ autodoc_default_options = {
     "show-inheritance": True,
     "inherited-members": False,
 }
-# Exclude all torchmdnet.datasets.*.rst files in source/generated/
+# Exclude all tensornet.datasets.*.rst files in source/generated/
 exclude_patterns = [
-    "generated/torchmdnet.datasets.*.rst",
-    "generated/torchmdnet.scripts.*rst",
+    "generated/tensornet.datasets.*.rst",
+    "generated/tensornet.scripts.*rst",
 ]
 html_static_path = ["../_static"]
 html_css_files = [

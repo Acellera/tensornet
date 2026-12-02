@@ -50,9 +50,9 @@ GPUs can be selected by setting the `CUDA_VISIBLE_DEVICES` environment variable.
 For example, to train TensorNet on the QM9 dataset with the architectural and training hyperparameters in `examples/TensorNet-QM9.yaml`, one can run:
 ```shell
 mkdir output
-CUDA_VISIBLE_DEVICES=0 torchmd-train --conf torchmd-net/examples/TensorNet-QM9.yaml --log-dir output/
+CUDA_VISIBLE_DEVICES=0 tensornet-train --conf torchmd-net/examples/TensorNet-QM9.yaml --log-dir output/
 ``` 
-Run `torchmd-train --help` to see all available options and their descriptions.
+Run `tensornet-train --help` to see all available options and their descriptions.
 
 ## Inference with Pretrained models
 
@@ -64,7 +64,7 @@ Please see [here](https://github.com/torchmd/torchmd-net/tree/main/examples/acef
 
 ```python
 from huggingface_hub import hf_hub_download
-from torchmdnet.models.model import load_model
+from tensornet.models.model import load_model
 
 model_file_path = hf_hub_download(repo_id="Acellera/AceFF-1.1", filename="aceff_v1.1.ckpt")
 model = load_model(model_file_path, derivative=True)
@@ -74,7 +74,7 @@ model = load_model(model_file_path, derivative=True)
 
 ```python
 from huggingface_hub import hf_hub_download
-from torchmdnet.calculators import TMDNETCalculator
+from tensornet.calculators import TMDNETCalculator
 
 model_file_path = hf_hub_download(repo_id="Acellera/AceFF-1.1", filename="aceff_v1.1.ckpt")
 calc = TMDNETCalculator(model_file_path, device="cuda")
@@ -100,7 +100,7 @@ remap) or `compatibility_load=False` (suppress remap) explicitly to either `load
 To load your own trained models see [here](https://github.com/torchmd/torchmd-net/tree/main/examples#loading-checkpoints) for instructions on how to load pretrained models.
 
 ## Creating a new dataset
-If you want to train on custom data, first have a look at `torchmdnet.datasets.Custom`, which provides functionalities for 
+If you want to train on custom data, first have a look at `tensornet.datasets.Custom`, which provides functionalities for 
 loading a NumPy dataset consisting of atom types and coordinates, as well as energies, forces or both as the labels.
 Alternatively, you can implement a custom class according to the torch-geometric way of implementing a dataset. That is, 
 derive the `Dataset` or `InMemoryDataset` class and implement the necessary functions (more info [here](https://pytorch-geometric.readthedocs.io/en/latest/notes/create_dataset.html#creating-your-own-datasets)). The dataset must return torch-geometric `Data` 
@@ -108,12 +108,12 @@ objects, containing at least the keys `z` (atom types) and `pos` (atomic coordin
 
 ### Custom prior models
 In addition to implementing a custom dataset class, it is also possible to add a custom prior model to the model. This can be
-done by implementing a new prior model class in `torchmdnet.priors` and adding the argument `--prior-model <PriorModelName>`.
-As an example, have a look at `torchmdnet.priors.Atomref`.
+done by implementing a new prior model class in `tensornet.priors` and adding the argument `--prior-model <PriorModelName>`.
+As an example, have a look at `tensornet.priors.Atomref`.
 
 ## Multi-Node Training
 
-In order to train models on multiple nodes some environment variables have to be set, which provide all necessary information to PyTorch Lightning. In the following we provide an example bash script to start training on two machines with two GPUs each. The script has to be started once on each node. Once `torchmd-train` is started on all nodes, a network connection between the nodes will be established using NCCL.
+In order to train models on multiple nodes some environment variables have to be set, which provide all necessary information to PyTorch Lightning. In the following we provide an example bash script to start training on two machines with two GPUs each. The script has to be started once on each node. Once `tensornet-train` is started on all nodes, a network connection between the nodes will be established using NCCL.
 
 In addition to the environment variables the argument `--num-nodes` has to be specified with the number of nodes involved during training.
 
@@ -123,7 +123,7 @@ export MASTER_ADDR=hostname1
 export MASTER_PORT=12910
 
 mkdir -p output
-CUDA_VISIBLE_DEVICES=0,1 torchmd-train --conf torchmd-net/examples/TensorNet-QM9.yaml --num-nodes 2 --log-dir output/
+CUDA_VISIBLE_DEVICES=0,1 tensornet-train --conf torchmd-net/examples/TensorNet-QM9.yaml --num-nodes 2 --log-dir output/
 ```
 
 - `NODE_RANK` : Integer indicating the node index. Must be `0` for the main node and incremented by one for each additional node.
@@ -170,7 +170,7 @@ url={https://openreview.net/forum?id=BEHlPdBZ2e}
 ### Implementing a new architecture
 
 To implement a new architecture, you need to follow these steps:  
- **1.** Create a new class in `torchmdnet.models` that inherits from `torch.nn.Model`. Follow TensorNet (`torchmdnet.models.tensornet`) as a template. This is a minimum implementation of a model:  
+ **1.** Create a new class in `tensornet.models` that inherits from `torch.nn.Model`. Follow TensorNet (`tensornet.models.tensornet`) as a template. This is a minimum implementation of a model:  
 ```python 
 class MyModule(nn.Module):
   def __init__(self, parameter1, parameter2):
@@ -199,11 +199,11 @@ class MyModule(nn.Module):
 	# Return the scalar and vector features, as well as the atomic numbers, positions and batch vector
 	return scalar_features, vector_features, z, pos, batch
 ```
- **2.** Add the model to the `__all__` list in `torchmdnet.models.__init__.py`. This will make the tests pick your model up.  
+ **2.** Add the model to the `__all__` list in `tensornet.models.__init__.py`. This will make the tests pick your model up.  
  **3.** Tell models.model.create_model how to initialize your module by adding a new entry, for instance:  
  ```python
      elif args["model"] == "mymodule":
-        from torchmdnet.models.torchmd_mymodule import MyModule
+        from tensornet.models.torchmd_mymodule import MyModule
         representation_model = MyModule(
             parameter1=args["parameter1"],
             parameter2=args["parameter2"],

@@ -3,7 +3,7 @@
 # (See accompanying file README.md file or copy at http://opensource.org/licenses/MIT)
 
 import torch
-from torchmdnet.models.model import create_model
+from tensornet.models.model import create_model
 from utils import load_example_args
 
 

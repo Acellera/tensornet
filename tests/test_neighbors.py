@@ -7,7 +7,7 @@ import pytest
 import torch
 import torch.jit
 import numpy as np
-from torchmdnet.models.utils import OptimizedDistance
+from tensornet.models.utils import OptimizedDistance
 import platform
 
 

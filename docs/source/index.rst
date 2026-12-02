@@ -44,7 +44,7 @@ TensorNet
       
    installation
    usage
-   torchmd-train
+   tensornet-train
    datasets
    models
    priors

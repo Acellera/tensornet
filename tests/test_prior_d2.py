@@ -2,7 +2,7 @@
 # Distributed under the MIT License.
 # (See accompanying file README.md file or copy at http://opensource.org/licenses/MIT)
 
-from torchmdnet.priors import D2
+from tensornet.priors import D2
 import torch as pt
 from pytest import mark
 

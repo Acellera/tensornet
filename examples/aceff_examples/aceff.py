@@ -12,7 +12,7 @@ model_file_path = hf_hub_download(
 
 print("Downloaded to:", model_file_path)
 
-from torchmdnet.models.model import load_model
+from tensornet.models.model import load_model
 
 model = load_model(model_file_path, derivative=True)
 

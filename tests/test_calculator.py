@@ -6,8 +6,8 @@ import torch
 from torch.testing import assert_close
 import pytest
 from os.path import dirname, join
-from torchmdnet.calculators import External
-from torchmdnet.models.model import load_model, create_model
+from tensornet.calculators import External
+from tensornet.models.model import load_model, create_model
 
 from utils import create_example_batch
 
@@ -92,7 +92,7 @@ def test_ase_calculator(device):
     if platform.system() == "Windows":
         pytest.skip("Skipping test on Windows")
 
-    from torchmdnet.calculators import TMDNETCalculator
+    from tensornet.calculators import TMDNETCalculator
     from ase.io import read
     from ase import units
     from ase.md.langevin import Langevin
@@ -185,7 +185,7 @@ def test_aceff2_coulomb_cutoff(device):
     except Exception:
         pytest.skip("Could not download AceFF-2.0 model from HuggingFace")
 
-    from torchmdnet.calculators import TMDNETCalculator
+    from tensornet.calculators import TMDNETCalculator
     from ase.io import read
     import numpy as np
     import os
@@ -258,7 +258,7 @@ def test_aceff2_pbc_vs_no_pbc(device):
     except Exception:
         pytest.skip("Could not download AceFF-2.0 model from HuggingFace")
 
-    from torchmdnet.calculators import TMDNETCalculator
+    from tensornet.calculators import TMDNETCalculator
     from ase.io import read
     import numpy as np
     import os

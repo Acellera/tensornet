@@ -8,7 +8,7 @@ The models can be downloaded from HuggingFace https://huggingface.co/collections
 They can be used stand-alone with torchmd-net:
 ```python
 import torch
-from torchmdnet.models.model import load_model
+from tensornet.models.model import load_model
 from huggingface_hub import hf_hub_download
 
 model_file_path = hf_hub_download(
@@ -29,7 +29,7 @@ They can also be used with the torchmd-net ASE calculator
 
 ```python
 from ase.build import molecule
-from torchmdnet.calculators import TMDNETCalculator
+from tensornet.calculators import TMDNETCalculator
 from huggingface_hub import hf_hub_download
 
 model_file_path = hf_hub_download(

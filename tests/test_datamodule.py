@@ -4,7 +4,7 @@
 
 from pytest import mark
 import torch
-from torchmdnet.data import DataModule
+from tensornet.data import DataModule
 from utils import load_example_args, DummyDataset
 
 

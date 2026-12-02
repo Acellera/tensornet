@@ -5,17 +5,17 @@ To run inference with AceFF pretrained models please look in the aceff_examples 
 
 ## Training
 
-You can reproduce any of the trainings in these folder using the torchmd-train utility:
+You can reproduce any of the trainings in these folder using the tensornet-train utility:
 
 ```bash
-torchmd-train --conf [file].yaml
+tensornet-train --conf [file].yaml
 ```
 The training code will want to save checkpoints and config files in a directory called `logs/`, which you can change either in the config .yaml file or as an additional command line argument: `--log-dir path/to/log-dir`.
 
 ## Loading checkpoints
-Checkpoints written by `torchmd-train` can be loaded using the `load_model` function in TorchMD-Net. Additional model arguments (e.g. turning on force prediction on top of energies) for inference can also be passed to the function:
+Checkpoints written by `tensornet-train` can be loaded using the `load_model` function in TorchMD-Net. Additional model arguments (e.g. turning on force prediction on top of energies) for inference can also be passed to the function:
 ```python
-from torchmdnet.models.model import load_model
+from tensornet.models.model import load_model
 model = load_model("logs/epoch=359-val_loss=0.0004-test_loss=0.0120.ckpt", derivative=True)
 ```
 The following example shows how to run inference on the model checkpoint. For single molecules, you just have to pass atomic numbers and position tensors, to evaluate the model on multiple molecules simultaneously, also include a batch tensor, which contains the molecule index of each atom.

@@ -6,12 +6,12 @@ from pytest import mark
 from glob import glob
 from os.path import dirname, join
 import lightning as pl
-from torchmdnet import models
-from torchmdnet.models.model import load_model
-from torchmdnet.priors import Atomref
-from torchmdnet.module import LNNP
-from torchmdnet.data import DataModule
-from torchmdnet import priors
+from tensornet import models
+from tensornet.models.model import load_model
+from tensornet.priors import Atomref
+from tensornet.module import LNNP
+from tensornet.data import DataModule
+from tensornet import priors
 import os
 
 from utils import load_example_args, DummyDataset

@@ -6,8 +6,8 @@ from pytest import mark
 import yaml
 import glob
 from os.path import dirname, join
-from torchmdnet.models.model import create_model
-from torchmdnet import priors
+from tensornet.models.model import create_model
+from tensornet import priors
 from utils import DummyDataset, create_example_batch
 
 

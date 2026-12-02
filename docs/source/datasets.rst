@@ -13,7 +13,7 @@ There are two ways of using a dataset in TorchMD-Net, depending on whether you a
 Via a configuration file
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-You can make use of any of the available datasets via the :ref:`configuration file <configuration-file>` if you are using the :ref:`torchmd-train utility <torchmd-train>`.
+You can make use of any of the available datasets via the :ref:`configuration file <configuration-file>` if you are using the :ref:`tensornet-train utility <tensornet-train>`.
 Take a look at one of the example configuration files. As an example lets set up the :py:mod:`QM9` dataset, which allows for an additional argument `labels` specifying the subset to be provided. The part of the yaml configuration file for the dataset would look like this:
 
 .. code:: yaml
@@ -31,8 +31,8 @@ TorchMD-Net datasets are inherited from `torch Geometric datasets <https://pytor
 
 .. code:: python
 
-   from torchmdnet.datasets import QM9
-   from torchmdnet.data import DataModule
+   from tensornet.datasets import QM9
+   from tensornet.data import DataModule
    dataset = QM9(root='data', labels='energy_U0')
    
    print(dataset[0])
@@ -60,12 +60,12 @@ TorchMD-Net datasets are inherited from `torch Geometric datasets <https://pytor
 Adding a new Dataset
 --------------------
 
-If you want to train on custom data, first have a look at :py:mod:`torchmdnet.datasets.Custom`, which provides functionalities for loading a NumPy dataset consisting of atom types and coordinates, as well as energies, forces or both as the labels.
+If you want to train on custom data, first have a look at :py:mod:`tensornet.datasets.Custom`, which provides functionalities for loading a NumPy dataset consisting of atom types and coordinates, as well as energies, forces or both as the labels.
 
 To add a new dataset, you need to:
 
 1. Write a new class inheriting from :py:mod:`torch_geometric.data.Dataset`, see `here <https://pytorch-geometric.readthedocs.io/en/latest/tutorial/create_dataset.html>`_ for a tutorial on that. You may also start from :ref:`one of the base datasets we provide <base datasets>`.
-2. Add the new class to the :py:mod:`torchmdnet.datasets` module (by listing it in the `__all__` variable in the `datasets/__init__.py` file) so that the :ref:`configuration file <configuration-file>` recognizes it.
+2. Add the new class to the :py:mod:`tensornet.datasets` module (by listing it in the `__all__` variable in the `datasets/__init__.py` file) so that the :ref:`configuration file <configuration-file>` recognizes it.
 
 .. note::
 
@@ -75,7 +75,7 @@ To add a new dataset, you need to:
 Datasets and Atomref
 --------------------
 
-Compatibility with the :py:mod:`torchmdnet.priors.Atomref` prior (and thus :ref:`delta learning <delta-learning>`) requires the dataset to define a method called :code:`get_atomref` as follows:
+Compatibility with the :py:mod:`tensornet.priors.Atomref` prior (and thus :ref:`delta learning <delta-learning>`) requires the dataset to define a method called :code:`get_atomref` as follows:
 
 .. code:: python
 
@@ -103,10 +103,10 @@ Compatibility with the :py:mod:`torchmdnet.priors.Atomref` prior (and thus :ref:
 Available Datasets
 ------------------
 
-.. automodule:: torchmdnet.datasets
+.. automodule:: tensornet.datasets
    :noindex:
       
-   .. include:: generated/torchmdnet.datasets.rst
+   .. include:: generated/tensornet.datasets.rst
       :start-line: 5
 
 .. _base datasets:
@@ -114,11 +114,11 @@ Base Datasets
 -------------
 The following datasets are used as a base for other datasets.
 
-.. autoclass:: torchmdnet.datasets.ani.ANIBase
+.. autoclass:: tensornet.datasets.ani.ANIBase
    :noindex:
 
-.. autoclass:: torchmdnet.datasets.comp6.COMP6Base
+.. autoclass:: tensornet.datasets.comp6.COMP6Base
    :noindex:
 
-.. autoclass:: torchmdnet.datasets.memdataset.MemmappedDataset
+.. autoclass:: tensornet.datasets.memdataset.MemmappedDataset
    :noindex:

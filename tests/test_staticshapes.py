@@ -1,7 +1,7 @@
 import pytest
 import torch
 import lightning as pl
-from torchmdnet.models.model import create_model
+from tensornet.models.model import create_model
 
 from utils import create_example_batch
 

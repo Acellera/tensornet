@@ -6,7 +6,7 @@ import torch
 from torch.testing import assert_close
 from os.path import dirname, join
 
-import torchmdnet.models.tensornet as _tn
+import tensornet.models.tensornet as _tn
 
 CURR_DIR = dirname(__file__)
 CKPT = join(CURR_DIR, "example_tensornet.ckpt")
@@ -19,7 +19,7 @@ CAFFEINE_PDB = join(CURR_DIR, "caffeine.pdb")
 
 
 def _load_model(device):
-    from torchmdnet.models.model import load_model
+    from tensornet.models.model import load_model
 
     return load_model(CKPT, derivative=True).to(device)
 

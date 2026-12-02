@@ -5,7 +5,7 @@
 import os
 import torch
 import numpy as np
-from torchmdnet.models.utils import OptimizedDistance
+from tensornet.models.utils import OptimizedDistance
 from torch import nn
 from typing import Optional
 from torch_cluster import radius_graph

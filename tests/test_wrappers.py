@@ -4,9 +4,9 @@
 
 import pytest
 from pytest import mark
-from torchmdnet import models
-from torchmdnet.models.model import create_model
-from torchmdnet.models.wrappers import AtomFilter
+from tensornet import models
+from tensornet.models.model import create_model
+from tensornet.models.wrappers import AtomFilter
 from utils import load_example_args, create_example_batch
 
 

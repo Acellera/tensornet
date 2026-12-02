@@ -5,7 +5,7 @@
 import torch as pt
 from tempfile import TemporaryDirectory
 from torch_geometric.loader import DataLoader
-from torchmdnet.datasets import S66X8
+from tensornet.datasets import S66X8
 import platform
 import pytest
 

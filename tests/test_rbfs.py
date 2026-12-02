@@ -4,7 +4,7 @@
 
 from pytest import mark
 import torch
-from torchmdnet.models.utils import rbf_class_mapping
+from tensornet.models.utils import rbf_class_mapping
 
 
 @mark.parametrize("name,rbf_class", list(rbf_class_mapping.items()))

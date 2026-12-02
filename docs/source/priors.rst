@@ -18,7 +18,7 @@ There are two ways of using a dataset in TorchMD-Net, depending on whether you a
 Via a configuration file
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-You can make use of any of the available priors via the :ref:`configuration file <configuration-file>` if you are using the :ref:`torchmd-train utility <torchmd-train>`.
+You can make use of any of the available priors via the :ref:`configuration file <configuration-file>` if you are using the :ref:`tensornet-train utility <tensornet-train>`.
 In the YAML configuration file, you can specify the type of prior model to use along with any additional arguments it requires (see the documentation for each particular prior).
 
 For example, to use the Atomref prior via YAML, your configuration might look like this:
@@ -43,7 +43,7 @@ It is possible to configure more than one prior in this way:
 Via the Python API
 ~~~~~~~~~~~~~~~~~~
 
-If you are using the Python API, you can use any of the available priors by importing them from the :mod:`torchmdnet.priors` module and passing them to the :class:`torchmdnet.models.TorchMDNet` class.
+If you are using the Python API, you can use any of the available priors by importing them from the :mod:`tensornet.priors` module and passing them to the :class:`tensornet.models.TorchMDNet` class.
 
 Writing a new Prior
 --------------------
@@ -54,7 +54,7 @@ As an example, lets write a prior that adds an offset to the energy of each atom
 
 .. code:: python
 	  
-   from torchmdnet.priors.base import BasePrior
+   from tensornet.priors.base import BasePrior
    class EnergyOffset(BasePrior):
 
     def __init__(self, atom_offset=0, molecule_offset=0, dataset=None):
@@ -84,9 +84,9 @@ As an example, lets write a prior that adds an offset to the energy of each atom
 Available Priors
 ----------------
 
-.. automodule:: torchmdnet.priors
+.. automodule:: tensornet.priors
    :noindex:
       
-   .. include:: generated/torchmdnet.priors.rst
+   .. include:: generated/tensornet.priors.rst
       :start-line: 5
 

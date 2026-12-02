@@ -10,7 +10,7 @@ This script compiles a model using torch.compile and measures the time it takes 
 import torch
 from os.path import dirname, join
 import torch
-from torchmdnet.models.model import create_model
+from tensornet.models.model import create_model
 import yaml
 from moleculekit.molecule import Molecule
 from moleculekit.periodictable import periodictable

@@ -5,7 +5,7 @@
 from os.path import join, exists
 from pytest import mark, raises
 import torch
-from torchmdnet.utils import make_splits
+from tensornet.utils import make_splits
 
 
 def sum_lengths(*args):
@@ -84,7 +84,7 @@ def test_make_splits_errors():
 
 
 def test_removed_args_are_ignored(tmpdir):
-    from torchmdnet.scripts.train import get_argparse
+    from tensornet.scripts.train import get_argparse
 
     conf = join(tmpdir, "conf.yaml")
     with open(conf, "w") as f:

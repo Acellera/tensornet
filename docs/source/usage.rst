@@ -6,7 +6,7 @@ Usage
 Training an existing model
 ==========================
 
-Specifying training arguments can either be done via a :ref:`configuration YAML file <configuration-file>` or through command line arguments directly, see the :ref:`torchmd-train <torchmd-train>` utility for more info. Several examples of architectural and training specifications for some models and datasets can be found in `examples <https://github.com/torchmd/torchmd-net/tree/main/examples>`_.
+Specifying training arguments can either be done via a :ref:`configuration YAML file <configuration-file>` or through command line arguments directly, see the :ref:`tensornet-train <tensornet-train>` utility for more info. Several examples of architectural and training specifications for some models and datasets can be found in `examples <https://github.com/torchmd/torchmd-net/tree/main/examples>`_.
 
 GPUs can be selected by setting the `CUDA_VISIBLE_DEVICES` environment variable. Otherwise, the argument `--ngpus` can be used to select the number of GPUs to train on (-1, the default, uses all available GPUs or the ones specified in `CUDA_VISIBLE_DEVICES`).
 
@@ -20,9 +20,9 @@ For example, to train TensorNet on the QM9 dataset with the architectural and tr
 .. code:: bash
 
     mkdir output
-    CUDA_VISIBLE_DEVICES=0 torchmd-train --conf torchmd-net/examples/TensorNet-QM9.yaml --log-dir output/
+    CUDA_VISIBLE_DEVICES=0 tensornet-train --conf torchmd-net/examples/TensorNet-QM9.yaml --log-dir output/
 
-Run `torchmd-train --help` to see all available options and their descriptions.
+Run `tensornet-train --help` to see all available options and their descriptions.
 
 .. _pretrained-models:
 
@@ -41,7 +41,7 @@ They can be used stand-alone with torchmd-net:
 .. code:: python
 
     import torch
-    from torchmdnet.models.model import load_model
+    from tensornet.models.model import load_model
     from huggingface_hub import hf_hub_download
 
     model_file_path = hf_hub_download(
@@ -64,7 +64,7 @@ They can also be used with the torchmd-net ASE calculator
 .. code:: python
     
     from ase.build import molecule
-    from torchmdnet.calculators import TMDNETCalculator
+    from tensornet.calculators import TMDNETCalculator
     from huggingface_hub import hf_hub_download
 
     model_file_path = hf_hub_download(
@@ -95,7 +95,7 @@ See `here <https://github.com/torchmd/torchmd-net/tree/main/examples#loading-che
 Custom Prior Models
 ===================
 
-In addition to implementing a custom dataset class, it is also possible to add a custom prior model to the model. This can be done by implementing a new prior model class in :py:mod:`torchmdnet.priors` and adding the argument ``--prior-model <PriorModelName>``. As an example, have a look at :py:mod:`torchmdnet.priors.Atomref`.
+In addition to implementing a custom dataset class, it is also possible to add a custom prior model to the model. This can be done by implementing a new prior model class in :py:mod:`tensornet.priors` and adding the argument ``--prior-model <PriorModelName>``. As an example, have a look at :py:mod:`tensornet.priors.Atomref`.
 
 Periodic Boundary Conditions
 ============================
@@ -104,8 +104,8 @@ TorchMD-Net supports periodic boundary conditions with arbitrary triclinic boxes
 
 Periodic boundary conditions can be enabled in several ways, depending on how you are using TorchMD-Net:
 #. Pass the `box-vecs` option in the :ref:`configuration file <configuration-file>`.
-#. Pass the ``--box-vecs`` argument to the :ref:`torchmd-train <torchmd-train>` utility.
-#. Choose or write a dataset that provides a box for each sample. See for instance the :py:mod:`torchmdnet.datasets.WaterBox` dataset.
+#. Pass the ``--box-vecs`` argument to the :ref:`tensornet-train <tensornet-train>` utility.
+#. Choose or write a dataset that provides a box for each sample. See for instance the :py:mod:`tensornet.datasets.WaterBox` dataset.
 #. You may also send the box vectors directly to a :ref:`neural network potential <neural-network-potentials>` as an argument when running inference, e.g. ``model(z, pos, batch, box=box_vecs)``.
 
 
@@ -131,14 +131,14 @@ CUDA Graphs
 
 TensorNet is capturable into a `CUDA graph <https://developer.nvidia.com/blog/cuda-graphs/>`_ with the right options. This can dramatically increase performance during inference. The dynamically-shaped nature of training makes CUDA graphs not an option in most practical cases.
 
-For TensorNet to be CUDA-graph compatible, `static_shapes` must be `True`. Manually capturing a piece of code can be challenging, instead, to take advantage of CUDA graphs you can use :py:mod:`torchmdnet.calculators.External`, which helps integrating a Torchmd-NET model into another code, or `OpenMM-Torch <https://github.com/openmm/openmm-torch>`_ if you are using OpenMM.
+For TensorNet to be CUDA-graph compatible, `static_shapes` must be `True`. Manually capturing a piece of code can be challenging, instead, to take advantage of CUDA graphs you can use :py:mod:`tensornet.calculators.External`, which helps integrating a Torchmd-NET model into another code, or `OpenMM-Torch <https://github.com/openmm/openmm-torch>`_ if you are using OpenMM.
 
 
 
 Multi-Node Training
 ===================
 
-In order to train models on multiple nodes some environment variables have to be set, which provide all necessary information to PyTorch Lightning. In the following, we provide an example bash script to start training on two machines with two GPUs each. The script has to be started once on each node. Once ``torchmd-train`` is started on all nodes, a network connection between the nodes will be established using NCCL.
+In order to train models on multiple nodes some environment variables have to be set, which provide all necessary information to PyTorch Lightning. In the following, we provide an example bash script to start training on two machines with two GPUs each. The script has to be started once on each node. Once ``tensornet-train`` is started on all nodes, a network connection between the nodes will be established using NCCL.
 
 .. code-block:: shell
 
@@ -147,7 +147,7 @@ In order to train models on multiple nodes some environment variables have to be
     export MASTER_PORT=12910
 
     mkdir -p output
-    CUDA_VISIBLE_DEVICES=0,1 torchmd-train --conf torchmd-net/examples/TensorNet-QM9.yaml --num-nodes 2 --log-dir output/
+    CUDA_VISIBLE_DEVICES=0,1 tensornet-train --conf torchmd-net/examples/TensorNet-QM9.yaml --num-nodes 2 --log-dir output/
 
 - ``NODE_RANK`` : Integer indicating the node index. Must be `0` for the main node and incremented by one for each additional node.
 - ``MASTER_ADDR`` : Hostname or IP address of the main node. The same for all involved nodes.
