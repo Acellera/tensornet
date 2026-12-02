@@ -3,7 +3,7 @@
 # (See accompanying file README.md file or copy at http://opensource.org/licenses/MIT)
 
 import torch
-from typing import Optional, Tuple
+from typing import Dict, Optional, Tuple
 from torch import Tensor, nn
 from tensornet.models.utils import (
     CosineCutoff,
@@ -146,7 +146,221 @@ def tensor_norm(tensor):
     return (tensor**2).sum((1, 2))
 
 
-class TensorNet(nn.Module):
+class _TensorNetBase(nn.Module):
+    """Parts shared by :class:`TensorNet` and :class:`TensorNet2`: argument checks,
+    distance and embedding modules, interaction layers, graph construction and the
+    output head. Subclasses add their own layer loop in ``forward``.
+
+    ``q_dim`` is the number of per-atom charge channels each interaction layer takes as
+    extra edge features (0 for TensorNet).
+
+    :meta private:
+    """
+
+    def __init__(
+        self,
+        hidden_channels,
+        num_layers,
+        num_rbf,
+        rbf_type,
+        trainable_rbf,
+        activation,
+        cutoff_lower,
+        cutoff_upper,
+        max_num_neighbors,
+        max_z,
+        equivariance_invariance_group,
+        static_shapes,
+        dtype,
+        box_vecs,
+        q_dim=0,
+    ):
+        super().__init__()
+
+        assert rbf_type in rbf_class_mapping, (
+            f'Unknown RBF type "{rbf_type}". '
+            f'Choose from {", ".join(rbf_class_mapping.keys())}.'
+        )
+        assert activation in act_class_mapping, (
+            f'Unknown activation function "{activation}". '
+            f'Choose from {", ".join(act_class_mapping.keys())}.'
+        )
+
+        assert equivariance_invariance_group in ["O(3)", "SO(3)"], (
+            f'Unknown group "{equivariance_invariance_group}". '
+            f"Choose O(3) or SO(3)."
+        )
+        self.hidden_channels = hidden_channels
+        self.equivariance_invariance_group = equivariance_invariance_group
+        self.num_layers = num_layers
+        self.num_rbf = num_rbf
+        self.rbf_type = rbf_type
+        self.activation = activation
+        self.cutoff_lower = cutoff_lower
+        self.cutoff_upper = cutoff_upper
+        act_class = act_class_mapping[activation]
+        self.distance_expansion = rbf_class_mapping[rbf_type](
+            cutoff_lower, cutoff_upper, num_rbf, trainable_rbf
+        )
+        self.tensor_embedding = TensorEmbedding(
+            hidden_channels,
+            num_rbf,
+            act_class,
+            cutoff_lower,
+            cutoff_upper,
+            trainable_rbf,
+            max_z,
+            dtype,
+        )
+
+        self.layers = nn.ModuleList()
+        for _ in range(num_layers):
+            self.layers.append(
+                Interaction(
+                    num_rbf,
+                    hidden_channels,
+                    act_class,
+                    cutoff_lower,
+                    cutoff_upper,
+                    equivariance_invariance_group,
+                    dtype,
+                    q_dim=q_dim,
+                )
+            )
+        self.linear = nn.Linear(3 * hidden_channels, hidden_channels, dtype=dtype)
+        self.out_norm = nn.LayerNorm(3 * hidden_channels, dtype=dtype)
+        self.act = act_class()
+        # Resize to fit set to false ensures Distance returns a statically-shaped tensor of size max_num_pairs=pos.size*max_num_neigbors
+        # negative max_num_pairs argument means "per particle"
+        # long_edge_index set to False saves memory and spares some kernel launches by keeping neighbor indices as int32.
+        self.static_shapes = static_shapes
+        self.distance = OptimizedDistance(
+            cutoff_lower,
+            cutoff_upper,
+            max_num_pairs=-max_num_neighbors,
+            return_vecs=True,
+            loop=True,
+            resize_to_fit=not self.static_shapes,
+            box=box_vecs,
+            long_edge_index=True,
+        )
+
+        # for torchscript
+        self.opt = OPT
+
+    def reset_parameters(self):
+        self.tensor_embedding.reset_parameters()
+        for layer in self.layers:
+            layer.reset_parameters()
+        self.linear.reset_parameters()
+        self.out_norm.reset_parameters()
+
+    def _build_graph(
+        self,
+        z: Tensor,
+        pos: Tensor,
+        batch: Tensor,
+        box: Optional[Tensor],
+        q: Optional[Tensor],
+    ) -> Tuple[Tensor, Tensor, Tensor, Tensor, Tensor, Tensor, Dict[str, Tensor]]:
+        """Neighbour graph and per-atom total charge.
+
+        Returns ``zp`` (atomic numbers, plus a ghost atom with static shapes), the per-atom
+        total charge, ``edge_index``, ``edge_weight``, normalised ``edge_vec``, the RBF
+        expansion ``edge_attr`` and the graph indices used by the message passing.
+        """
+        # Obtain graph, with distances and relative position vectors
+        edge_index, edge_weight, edge_vec = self.distance(pos, batch, box)
+
+        if self.opt:
+            # perpare graph indices for message passing
+            row_data, row_indices, row_indptr, col_data, col_indices, col_indptr = (
+                graph_transform(edge_index.int(), z.shape[0])
+            )
+        else:
+            row_data, row_indices, row_indptr, col_data, col_indices, col_indptr = (
+                torch.empty(0, dtype=torch.long),
+                torch.empty(0, dtype=torch.long),
+                torch.empty(0, dtype=torch.long),
+                torch.empty(0, dtype=torch.long),
+                torch.empty(0, dtype=torch.long),
+                torch.empty(0, dtype=torch.long),
+            )
+
+        # This assert convinces TorchScript that edge_vec is a Tensor and not an Optional[Tensor]
+        assert (
+            edge_vec is not None
+        ), "Distance module did not return directional information"
+        # Distance module returns -1 for non-existing edges, to avoid having to resize the tensors when we want to ensure static shapes (for CUDA graphs) we make all non-existing edges pertain to a ghost atom
+        # Total charge q is a molecule-wise property. We transform it into an atom-wise property, with all atoms belonging to the same molecule being assigned the same charge q
+        if q is None:
+            q = torch.zeros_like(z, device=z.device, dtype=z.dtype)
+        else:
+            q = q[batch]
+        zp = z
+        if self.static_shapes:
+            mask = (edge_index[0] < 0).unsqueeze(0).expand_as(edge_index)
+            zp = torch.cat((z, torch.zeros(1, device=z.device, dtype=z.dtype)), dim=0)
+
+            if not self.opt:
+                q = torch.cat(
+                    (q, torch.zeros(1, device=q.device, dtype=q.dtype)), dim=0
+                )
+            # I trick the model into thinking that the masked edges pertain to the extra atom
+            # WARNING: This can hurt performance if max_num_pairs >> actual_num_pairs
+            edge_index = edge_index.masked_fill(mask, z.shape[0])
+            edge_weight = edge_weight.masked_fill(mask[0], 0)
+            edge_vec = edge_vec.masked_fill(
+                mask[0].unsqueeze(-1).expand_as(edge_vec), 0
+            )
+
+        edge_attr = self.distance_expansion(edge_weight)
+        mask = edge_index[0] == edge_index[1]
+        # Normalizing edge vectors by their length can result in NaNs, breaking Autograd.
+        # I avoid dividing by zero by setting the weight of self edges and self loops to 1
+        edge_vec = edge_vec / edge_weight.masked_fill(mask, 1).unsqueeze(1)
+
+        graph_info = {
+            "edge_index": edge_index,
+            "row_data": row_data,
+            "row_indices": row_indices,
+            "row_indptr": row_indptr,
+            "col_data": col_data,
+            "col_indices": col_indices,
+            "col_indptr": col_indptr,
+        }
+        return zp, q, edge_index, edge_weight, edge_vec, edge_attr, graph_info
+
+    def _output(self, X: Tensor, charges: Optional[Tensor] = None) -> Tensor:
+        """Per-atom scalar features from the final tensor features, optionally with
+        per-atom charges appended (for output models that use them)."""
+        if not self.opt:
+            I, A, S = decompose_tensor(X)
+            x = torch.cat((3 * I**2, tensor_norm(A), tensor_norm(S)), dim=-1)
+            x = self.out_norm(x)
+            x = self.act(self.linear((x)))
+
+            if charges is not None:
+                x = torch.cat([x, charges], dim=-1)
+
+            # Remove the extra atom
+            if self.static_shapes:
+                x = x[:-1]
+
+        else:
+            x = fn_tensor_norm3(X)
+            x = self.out_norm(x)
+            x = self.act(self.linear((x)))
+
+            if charges is not None:
+                x = torch.cat([x, charges], dim=-1)
+
+            # with the OPT code and static shapes there is no dummy atom in the outputs
+
+        return x
+
+
+class TensorNet(_TensorNetBase):
     r"""TensorNet's architecture. From
     TensorNet: Cartesian Tensor Representations for Efficient Learning of Molecular Potentials; G. Simeon and G. de Fabritiis.
     NeurIPS 2023.
@@ -219,87 +433,23 @@ class TensorNet(nn.Module):
         dtype=torch.float32,
         box_vecs=None,
     ):
-        super(TensorNet, self).__init__()
-
-        assert rbf_type in rbf_class_mapping, (
-            f'Unknown RBF type "{rbf_type}". '
-            f'Choose from {", ".join(rbf_class_mapping.keys())}.'
-        )
-        assert activation in act_class_mapping, (
-            f'Unknown activation function "{activation}". '
-            f'Choose from {", ".join(act_class_mapping.keys())}.'
-        )
-
-        assert equivariance_invariance_group in ["O(3)", "SO(3)"], (
-            f'Unknown group "{equivariance_invariance_group}". '
-            f"Choose O(3) or SO(3)."
-        )
-        self.hidden_channels = hidden_channels
-        self.equivariance_invariance_group = equivariance_invariance_group
-        self.num_layers = num_layers
-        self.num_rbf = num_rbf
-        self.rbf_type = rbf_type
-        self.activation = activation
-        self.cutoff_lower = cutoff_lower
-        self.cutoff_upper = cutoff_upper
-        act_class = act_class_mapping[activation]
-        self.distance_expansion = rbf_class_mapping[rbf_type](
-            cutoff_lower, cutoff_upper, num_rbf, trainable_rbf
-        )
-        self.tensor_embedding = TensorEmbedding(
+        super().__init__(
             hidden_channels,
+            num_layers,
             num_rbf,
-            act_class,
-            cutoff_lower,
-            cutoff_upper,
+            rbf_type,
             trainable_rbf,
-            max_z,
-            dtype,
-        )
-
-        self.layers = nn.ModuleList()
-        if num_layers != 0:
-            for _ in range(num_layers):
-                self.layers.append(
-                    Interaction(
-                        num_rbf,
-                        hidden_channels,
-                        act_class,
-                        cutoff_lower,
-                        cutoff_upper,
-                        equivariance_invariance_group,
-                        dtype,
-                    )
-                )
-        self.linear = nn.Linear(3 * hidden_channels, hidden_channels, dtype=dtype)
-        self.out_norm = nn.LayerNorm(3 * hidden_channels, dtype=dtype)
-        self.act = act_class()
-        # Resize to fit set to false ensures Distance returns a statically-shaped tensor of size max_num_pairs=pos.size*max_num_neigbors
-        # negative max_num_pairs argument means "per particle"
-        # long_edge_index set to False saves memory and spares some kernel launches by keeping neighbor indices as int32.
-        self.static_shapes = static_shapes
-        self.distance = OptimizedDistance(
+            activation,
             cutoff_lower,
             cutoff_upper,
-            max_num_pairs=-max_num_neighbors,
-            return_vecs=True,
-            loop=True,
-            resize_to_fit=not self.static_shapes,
-            box=box_vecs,
-            long_edge_index=True,
+            max_num_neighbors,
+            max_z,
+            equivariance_invariance_group,
+            static_shapes,
+            dtype,
+            box_vecs,
         )
-
-        # for torchscript
-        self.opt = OPT
-
         self.reset_parameters()
-
-    def reset_parameters(self):
-        self.tensor_embedding.reset_parameters()
-        for layer in self.layers:
-            layer.reset_parameters()
-        self.linear.reset_parameters()
-        self.out_norm.reset_parameters()
 
     def setup_for_inference(self, z, batch):
         self.tensor_embedding.setup_for_inference(z, batch)
@@ -314,92 +464,17 @@ class TensorNet(nn.Module):
         q: Optional[Tensor] = None,
         s: Optional[Tensor] = None,
     ) -> Tuple[Tensor, Optional[Tensor], Tensor, Tensor, Tensor]:
-        # Obtain graph, with distances and relative position vectors
-        edge_index, edge_weight, edge_vec = self.distance(pos, batch, box)
-
-        if self.opt:
-            # perpare graph indices for message passing
-            row_data, row_indices, row_indptr, col_data, col_indices, col_indptr = (
-                graph_transform(edge_index.int(), z.shape[0])
-            )
-        else:
-            row_data, row_indices, row_indptr, col_data, col_indices, col_indptr = (
-                torch.empty(0, dtype=torch.long),
-                torch.empty(0, dtype=torch.long),
-                torch.empty(0, dtype=torch.long),
-                torch.empty(0, dtype=torch.long),
-                torch.empty(0, dtype=torch.long),
-                torch.empty(0, dtype=torch.long),
-            )
-
-        # This assert convinces TorchScript that edge_vec is a Tensor and not an Optional[Tensor]
-        assert (
-            edge_vec is not None
-        ), "Distance module did not return directional information"
-        # Distance module returns -1 for non-existing edges, to avoid having to resize the tensors when we want to ensure static shapes (for CUDA graphs) we make all non-existing edges pertain to a ghost atom
-        # Total charge q is a molecule-wise property. We transform it into an atom-wise property, with all atoms belonging to the same molecule being assigned the same charge q
-        if q is None:
-            q = torch.zeros_like(z, device=z.device, dtype=z.dtype)
-        else:
-            q = q[batch]
-        zp = z
-        if self.static_shapes:
-            mask = (edge_index[0] < 0).unsqueeze(0).expand_as(edge_index)
-            zp = torch.cat((z, torch.zeros(1, device=z.device, dtype=z.dtype)), dim=0)
-
-            if not self.opt:
-                q = torch.cat(
-                    (q, torch.zeros(1, device=q.device, dtype=q.dtype)), dim=0
-                )
-            # I trick the model into thinking that the masked edges pertain to the extra atom
-            # WARNING: This can hurt performance if max_num_pairs >> actual_num_pairs
-            edge_index = edge_index.masked_fill(mask, z.shape[0])
-            edge_weight = edge_weight.masked_fill(mask[0], 0)
-            edge_vec = edge_vec.masked_fill(
-                mask[0].unsqueeze(-1).expand_as(edge_vec), 0
-            )
-
-        edge_attr = self.distance_expansion(edge_weight)
-        mask = edge_index[0] == edge_index[1]
-        # Normalizing edge vectors by their length can result in NaNs, breaking Autograd.
-        # I avoid dividing by zero by setting the weight of self edges and self loops to 1
-        edge_vec = edge_vec / edge_weight.masked_fill(mask, 1).unsqueeze(1)
-
-        graph_info = {
-            "edge_index": edge_index,
-            "row_data": row_data,
-            "row_indices": row_indices,
-            "row_indptr": row_indptr,
-            "col_data": col_data,
-            "col_indices": col_indices,
-            "col_indptr": col_indptr,
-        }
+        zp, q, edge_index, edge_weight, edge_vec, edge_attr, graph_info = (
+            self._build_graph(z, pos, batch, box, q)
+        )
 
         X = self.tensor_embedding(
             zp, graph_info, edge_weight, edge_vec, edge_attr
         )  # [N, 3, 3, F]
         for layer in self.layers:
-            X = layer(X, graph_info, edge_weight, edge_attr, q)  # [N, 3, 3, F]
+            X = layer(X, graph_info, edge_weight, edge_attr, q, None)  # [N, 3, 3, F]
 
-        if not self.opt:
-            I, A, S = decompose_tensor(X)
-            x = torch.cat((3 * I**2, tensor_norm(A), tensor_norm(S)), dim=-1)
-            x = self.out_norm(x)
-            x = self.act(self.linear((x)))
-
-            # Remove the extra atom
-            if self.static_shapes:
-                x = x[:-1]
-
-        else:
-
-            x = fn_tensor_norm3(X)
-            x = self.out_norm(x)
-            x = self.act(self.linear((x)))
-
-            # with the OPT code and static shapes there is no dummy atom in the outputs
-
-        return x, None, z, pos, batch
+        return self._output(X), None, z, pos, batch
 
 
 def tensornet_embedding_message_passing(
@@ -543,7 +618,7 @@ class TensorEmbedding(nn.Module):
     def forward(
         self,
         z: Tensor,
-        graph_info: dict[str, Tensor],
+        graph_info: Dict[str, Tensor],
         edge_weight: Tensor,
         edge_vec_norm: Tensor,
         edge_attr: Tensor,
@@ -680,7 +755,11 @@ def tensor_message_passing(
 
 
 class Interaction(nn.Module):
-    """Interaction layer.
+    """Interaction layer, shared by TensorNet and TensorNet2.
+
+    TensorNet passes the per-atom total charge ``q``, which scales the tensor products by
+    ``1 + 0.1 * q``. TensorNet2 passes per-atom ``charges`` instead (``q_dim`` channels),
+    which are appended to the edge features of both atoms of each edge.
 
     :meta private:
     """
@@ -694,6 +773,7 @@ class Interaction(nn.Module):
         cutoff_upper,
         equivariance_invariance_group,
         dtype=torch.float32,
+        q_dim=0,
     ):
         super(Interaction, self).__init__()
 
@@ -702,7 +782,7 @@ class Interaction(nn.Module):
         self.cutoff = CosineCutoff(cutoff_lower, cutoff_upper)
         self.linears_scalar = nn.ModuleList()
         self.linears_scalar.append(
-            nn.Linear(num_rbf, hidden_channels, bias=True, dtype=dtype)
+            nn.Linear(num_rbf + 2 * q_dim, hidden_channels, bias=True, dtype=dtype)
         )
         self.linears_scalar.append(
             nn.Linear(hidden_channels, 2 * hidden_channels, bias=True, dtype=dtype)
@@ -726,14 +806,39 @@ class Interaction(nn.Module):
         for linear in self.linears_tensor:
             linear.reset_parameters()
 
+    def _charge_edge_features(
+        self, edge_attr: Tensor, charges: Tensor, edge_index: Tensor
+    ) -> Tensor:
+        """Append the charges of both atoms of each edge to the edge features."""
+        if self.opt:
+            # add a dummy atom to the charges so we can do index select correctly with static shapes
+            charges = torch.cat(
+                (
+                    charges,
+                    torch.zeros(
+                        1, charges.shape[1], device=charges.device, dtype=charges.dtype
+                    ),
+                ),
+                dim=0,
+            )
+        charge_edges_i = charges.index_select(0, edge_index[0])
+        charge_edges_j = charges.index_select(0, edge_index[1])
+        return torch.cat([edge_attr, charge_edges_i, charge_edges_j], dim=-1)
+
     def forward(
         self,
         X: Tensor,
-        graph_info: dict[str, Tensor],
+        graph_info: Dict[str, Tensor],
         edge_weight: Tensor,
         edge_attr: Tensor,
-        q: Tensor,
+        q: Optional[Tensor] = None,
+        charges: Optional[Tensor] = None,
     ) -> Tensor:
+
+        if charges is not None:
+            edge_attr = self._charge_edge_features(
+                edge_attr, charges, graph_info["edge_index"]
+            )
 
         C = self.cutoff(edge_weight)
         for linear_scalar in self.linears_scalar:
@@ -762,31 +867,25 @@ class Interaction(nn.Module):
             )  # ([num_atoms, hidden_channels], [num_atoms, 3, 3, hidden_channels], [num_atoms, 3, 3, hidden_channels])
 
         else:
-
-            row_data = graph_info["row_data"]
-            row_indices = graph_info["row_indices"]
-            row_indptr = graph_info["row_indptr"]
-            col_data = graph_info["col_data"]
-            col_indices = graph_info["col_indices"]
-            col_indptr = graph_info["col_indptr"]
-
             Im, Am, Sm = fn_tensornet_interaction_message_passing(
                 I,
                 A,
                 S,
                 edge_attr,
-                col_data,
-                col_indices,
-                col_indptr,
-                row_data,
-                row_indices,
-                row_indptr,
+                graph_info["row_data"],
+                graph_info["row_indices"],
+                graph_info["row_indptr"],
+                graph_info["col_data"],
+                graph_info["col_indices"],
+                graph_info["col_indptr"],
             )  # ([num_atoms, 1, hidden_channels], [num_atoms, 3, hidden_channels], [num_atoms, 5, hidden_channels])
 
         msg = compose_tensor(Im, Am, Sm)  # [num_atoms, 3, 3, hidden_channels]
 
         if self.equivariance_invariance_group == "O(3)":
-            C = (1 + 0.1 * q[..., None, None, None]) * tensor_matmul_o3(Y, msg)
+            C = tensor_matmul_o3(Y, msg)
+            if q is not None:
+                C = (1 + 0.1 * q[..., None, None, None]) * C
             I, A, S = decompose_tensor(C)
         if self.equivariance_invariance_group == "SO(3)":
             C = 2 * tensor_matmul_so3(Y, msg)
@@ -809,6 +908,9 @@ class Interaction(nn.Module):
         A = self.linears_tensor[4](A)
         S = self.linears_tensor[5](S)
         dX = compose_tensor(I, A, S)
-        X = X + dX + (1 + 0.1 * q[..., None, None, None]) * tensor_matmul_so3(dX, dX)
+        dX2 = tensor_matmul_so3(dX, dX)
+        if q is not None:
+            dX2 = (1 + 0.1 * q[..., None, None, None]) * dX2
+        X = X + dX + dX2
 
         return X
