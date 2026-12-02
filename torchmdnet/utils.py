@@ -264,12 +264,33 @@ def make_splits(
     )
 
 
+# Arguments that no longer exist. Old config files and checkpoints may still
+# contain them, so they are dropped with a warning instead of raising an error.
+REMOVED_ARGS = {
+    "neighbor_embedding",
+    "aggr",
+    "distance_influence",
+    "attn_activation",
+    "num_heads",
+    "vector_cutoff",
+    "check_errors",
+}
+
+
+def _drop_removed_args(config, namespace, source):
+    for key in list(config.keys()):
+        if key in REMOVED_ARGS and key not in namespace:
+            rank_zero_warn(f"Ignoring removed argument '{key}' found in {source}.")
+            del config[key]
+
+
 class LoadFromFile(argparse.Action):
     # parser.add_argument('--file', type=open, action=LoadFromFile)
     def __call__(self, parser, namespace, values, option_string=None):
         if values.name.endswith("yaml") or values.name.endswith("yml"):
             with values as f:
                 config = yaml.load(f, Loader=yaml.FullLoader)
+            _drop_removed_args(config, namespace, "the config file")
             for key in config.keys():
                 if key not in namespace:
                     raise ValueError(f"Unknown argument in config file: {key}")
@@ -300,6 +321,7 @@ class LoadFromCheckpoint(argparse.Action):
             return
         with open(hparams_path, "r") as f:
             config = yaml.load(f, Loader=yaml.FullLoader)
+        _drop_removed_args(config, namespace, "the model checkpoint")
         for key in config.keys():
             if key not in namespace and key != "prior_args":
                 raise ValueError(f"Unknown argument in the model checkpoint: {key}")

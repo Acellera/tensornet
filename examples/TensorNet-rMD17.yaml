@@ -1,5 +1,4 @@
 activation: silu
-aggr: add
 atom_filter: -1
 batch_size: 8
 coord_files: null

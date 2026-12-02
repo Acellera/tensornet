@@ -81,3 +81,20 @@ def test_make_splits_errors():
         make_splits(100, None, None, 5, 1234)
     with raises(AssertionError):
         make_splits(100, 60, 60, None, 1234)
+
+
+def test_removed_args_are_ignored(tmpdir):
+    from torchmdnet.scripts.train import get_argparse
+
+    conf = join(tmpdir, "conf.yaml")
+    with open(conf, "w") as f:
+        f.write("model: tensornet\naggr: add\nnum_heads: 8\n")
+    args = get_argparse().parse_args(["--conf", conf])
+    assert args.model == "tensornet"
+    assert not hasattr(args, "aggr")
+    assert not hasattr(args, "num_heads")
+
+    with open(conf, "w") as f:
+        f.write("model: tensornet\nnot_an_argument: 1\n")
+    with raises(ValueError):
+        get_argparse().parse_args(["--conf", conf])

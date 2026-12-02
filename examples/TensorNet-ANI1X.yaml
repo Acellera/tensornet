@@ -1,5 +1,4 @@
 activation: silu
-aggr: add
 atom_filter: -1
 batch_size: 64
 coord_files: null
@@ -8,7 +7,6 @@ cutoff_upper: 4.5
 dataset: ANI1X
 dataset_root: ~/data
 derivative: true
-distance_influence: both
 early_stopping_patience: 30
 ema_alpha_neg_dy: 1.0
 ema_alpha_y: 1.0

@@ -1,5 +1,4 @@
 activation: silu
-aggr: add
 atom_filter: -1
 batch_size: 16
 coord_files: null
@@ -58,4 +57,3 @@ box_vecs: null
 charge: false
 spin: false
 static_shapes: false
-check_errors: true
