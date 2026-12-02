@@ -1,5 +1,8 @@
 name: Build Documentation
 
+# Builds the docs on every call. On main they are also published to GitHub Pages
+# (repository Settings > Pages > Source must be set to "GitHub Actions").
+
 on:
   workflow_dispatch:
   workflow_call:
@@ -8,32 +11,46 @@ jobs:
   build-docs:
     runs-on: ubuntu-latest
 
-    defaults: # Needed for conda
-      run:
-        shell: bash -l {0}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the version shown in the docs is read from the git tags
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install the project and the docs dependencies
+        run: |
+          uv sync
+          uv pip install -r docs/requirements.txt
+
+      - name: Build Sphinx documentation
+        run: uv run --no-sync make -C docs html
+
+      - name: Upload the pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs/build/html
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build-docs
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
 
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: conda-incubator/setup-miniconda@v3
-        with:
-          python-version: "3.10"
-          channels: conda-forge
-          conda-remove-defaults: "true"
-
-      - name: Install compiler
-        run: conda install gxx --channel conda-forge --override-channels
-
-      - name: Install docs dependencies
-        run: |
-          pip install build
-          python -m build
-          pip install dist/*.whl
-          pip install -r docs/requirements.txt
-        env:
-          ACCELERATOR: "cpu"
-
-      - name: Build Sphinx Documentation
-        run: |
-          cd docs
-          make html
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

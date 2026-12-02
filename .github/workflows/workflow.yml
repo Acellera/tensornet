@@ -13,13 +13,11 @@ jobs:
     uses: ./.github/workflows/publish.yml
     secrets: inherit
 
+  # Builds the docs on every push; publishes them to GitHub Pages from main
   docs:
-    if: startsWith(github.event.ref, 'refs/tags/')
-    needs: publish
-    uses: ./.github/workflows/docs.yml
-    secrets: inherit
-
-  docs_update:
-    if: startsWith(github.event.ref, 'refs/tags/d')
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     uses: ./.github/workflows/docs.yml
     secrets: inherit
