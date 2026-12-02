@@ -37,8 +37,6 @@ def create_model(args, prior_model=None, mean=None, std=None):
         args["box_vecs"] = None
     if "static_shapes" not in args:
         args["static_shapes"] = False
-    if "vector_cutoff" not in args:
-        args["vector_cutoff"] = False
 
     shared_args = dict(
         hidden_channels=args["embedding_dimension"],
@@ -60,44 +58,9 @@ def create_model(args, prior_model=None, mean=None, std=None):
     )
 
     # representation network
-    if args["model"] == "graph-network":
-        from torchmdnet.models.torchmd_gn import TorchMD_GN
-
-        is_equivariant = False
-        representation_model = TorchMD_GN(
-            num_filters=args["embedding_dimension"],
-            aggr=args["aggr"],
-            neighbor_embedding=args["neighbor_embedding"],
-            **shared_args,
-        )
-    elif args["model"] == "transformer":
-        from torchmdnet.models.torchmd_t import TorchMD_T
-
-        is_equivariant = False
-        representation_model = TorchMD_T(
-            attn_activation=args["attn_activation"],
-            num_heads=args["num_heads"],
-            distance_influence=args["distance_influence"],
-            neighbor_embedding=args["neighbor_embedding"],
-            **shared_args,
-        )
-    elif args["model"] == "equivariant-transformer":
-        from torchmdnet.models.torchmd_et import TorchMD_ET
-
-        is_equivariant = True
-        representation_model = TorchMD_ET(
-            attn_activation=args["attn_activation"],
-            num_heads=args["num_heads"],
-            distance_influence=args["distance_influence"],
-            neighbor_embedding=args["neighbor_embedding"],
-            vector_cutoff=args["vector_cutoff"],
-            **shared_args,
-        )
-    elif args["model"] == "tensornet":
+    if args["model"] == "tensornet":
         from torchmdnet.models.tensornet import TensorNet
 
-        # Setting is_equivariant to False to enforce the use of Scalar output module instead of EquivariantScalar
-        is_equivariant = False
         representation_model = TensorNet(
             equivariance_invariance_group=args["equivariance_invariance_group"],
             static_shapes=args["static_shapes"],
@@ -107,8 +70,6 @@ def create_model(args, prior_model=None, mean=None, std=None):
     elif args["model"] == "tensornet2":
         from torchmdnet.models.tensornet2 import TensorNet2
 
-        # Setting is_equivariant to False to enforce the use of Scalar output module instead of EquivariantScalar
-        is_equivariant = False
         representation_model = TensorNet2(
             equivariance_invariance_group=args["equivariance_invariance_group"],
             static_shapes=args["static_shapes"],
@@ -132,8 +93,7 @@ def create_model(args, prior_model=None, mean=None, std=None):
         prior_model = create_prior_models(args)
 
     # create output network
-    output_prefix = "Equivariant" if is_equivariant else ""
-    output_model = getattr(output_modules, output_prefix + args["output_model"])(
+    output_model = getattr(output_modules, args["output_model"])(
         args["embedding_dimension"],
         activation=args["activation"],
         reduce_op=args["reduce_op"],
@@ -452,7 +412,7 @@ def create_prior_models(args, dataset=None):
 class TorchMD_Net(nn.Module):
     """The main TorchMD-Net model.
 
-    The TorchMD_Net class combines a given representation model (such as the equivariant transformer),
+    The TorchMD_Net class combines a given representation model (such as TensorNet),
     an output model (such as the scalar output module), and a prior model (such as the atomref prior).
     It produces a Module that takes as input a series of atom features and outputs a scalar value
     (i.e., energy for each batch/molecule). If `derivative` is True, it also outputs the negative of
