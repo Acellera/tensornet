@@ -57,6 +57,8 @@ TensorNet datasets are inherited from `torch Geometric datasets <https://pytorch
    # trainer.fit(model, dataloader)
 
    
+.. _adding-a-new-dataset:
+
 Adding a new Dataset
 --------------------
 

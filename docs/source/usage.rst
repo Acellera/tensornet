@@ -15,12 +15,12 @@ GPUs can be selected by setting the `CUDA_VISIBLE_DEVICES` environment variable.
 
    Keep in mind that the `GPU ID reported by nvidia-smi might not be the same as the one CUDA_VISIBLE_DEVICES uses <https://stackoverflow.com/questions/26123252/inconsistency-of-ids-between-nvidia-smi-l-and-cudevicegetname>`_.
 
-For example, to train TensorNet on the QM9 dataset with the architectural and training hyperparameters in ``examples/TensorNet-QM9.yaml``, one can run
+For example, to train TensorNet on the QM9 dataset with the architectural and training hyperparameters in ``examples/TensorNet-QM9.yaml``, one can run from the root of the repository:
 
 .. code:: bash
 
     mkdir output
-    CUDA_VISIBLE_DEVICES=0 tensornet-train --conf tensornet/examples/TensorNet-QM9.yaml --log-dir output/
+    CUDA_VISIBLE_DEVICES=0 tensornet-train --conf examples/TensorNet-QM9.yaml --log-dir output/
 
 Run `tensornet-train --help` to see all available options and their descriptions.
 
@@ -29,66 +29,75 @@ Run `tensornet-train --help` to see all available options and their descriptions
 Pretrained Models
 =================
 
-AceFF 
+AceFF
 ^^^^^
 
-Pretained AceFF models are available for use with TensorNet.
+Acellera publishes pretrained models, the `AceFF family <https://huggingface.co/Acellera>`_, on Hugging Face. AceFF-2 models use TensorNet2 and AceFF-1 models use TensorNet.
 
-The models can be downloaded from HuggingFace https://huggingface.co/collections/Acellera/aceff-machine-learning-potentials
+.. list-table::
+   :header-rows: 1
 
-They can be used stand-alone with TensorNet:
+   * - Model
+     - Checkpoint
+     - Notes
+     - License
+   * - `AceFF-2.0 <https://huggingface.co/Acellera/AceFF-2.0>`_
+     - ``aceff_v2.0.ckpt``
+     - Small drug-like molecules, charged molecules supported
+     - Apache 2.0
+   * - `AceFF-2-OMOL <https://huggingface.co/Acellera/AceFF-2-OMOL>`_
+     - ``aceff_v2_omol.ckpt``
+     - Trained on the public OMol25 dataset, adds Na and K
+     - CC BY-ND 4.0
+   * - `AceFF-1.1 <https://huggingface.co/Acellera/AceFF-1.1>`_, `AceFF-1.0 <https://huggingface.co/Acellera/AceFF-1.0>`_
+     - ``aceff_v1.1.ckpt``, ``aceff_v1.0.ckpt``
+     - Previous generation (TensorNet)
+     - see model card
+
+Check each model card for the supported elements and intended use. The examples below need ``huggingface_hub`` (``pip install huggingface_hub``).
+
+With load_model
+^^^^^^^^^^^^^^^
 
 .. code:: python
 
     import torch
-    from tensornet.models.model import load_model
     from huggingface_hub import hf_hub_download
+    from tensornet.models.model import load_model
 
-    model_file_path = hf_hub_download(
-        repo_id="Acellera/AceFF-1.0",
-        filename="aceff_v1.0.ckpt"
-    )
-
+    model_file_path = hf_hub_download(repo_id="Acellera/AceFF-2.0", filename="aceff_v2.0.ckpt")
     model = load_model(model_file_path, derivative=True)
 
-    z = torch.tensor([1, 1, 8], dtype=torch.long)
-    pos = torch.rand(3, 3)
-    energy, forces = model(z, pos)
-
-
+    z = torch.tensor([8, 1, 1])  # water
+    pos = torch.tensor([[0.0, 0.0, 0.0], [0.757, 0.586, 0.0], [-0.757, 0.586, 0.0]])
+    batch = torch.zeros(3, dtype=torch.long)
+    q = torch.zeros(1)  # total charge of each molecule
+    energy, forces = model(z, pos, batch, q=q)
 
 ASE calculator
 ^^^^^^^^^^^^^^
-They can also be used with the TensorNet ASE calculator
 
 .. code:: python
-    
-    from ase.build import molecule
-    from tensornet.calculators import TensorNetCalculator
+
+    from ase.io import read
     from huggingface_hub import hf_hub_download
+    from tensornet.calculators import TensorNetCalculator
 
-    model_file_path = hf_hub_download(
-        repo_id="Acellera/AceFF-1.0",
-        filename="aceff_v1.0.ckpt"
-    )
-
-    calc  = TensorNetCalculator(model_file_path, device='cuda')
-
-    atoms = molecule('C2H6')
-    atoms.calc = calc
-
-    # The total molecular charge must be set 
-    atoms.info['charge'] = 0
-
+    model_file_path = hf_hub_download(repo_id="Acellera/AceFF-2.0", filename="aceff_v2.0.ckpt")
+    atoms = read("caffeine.pdb")
+    atoms.calc = TensorNetCalculator(model_file_path, device="cuda")
+    atoms.info["charge"] = 0  # the total charge must be set
     energy = atoms.get_potential_energy()
     forces = atoms.get_forces()
 
+More examples, including periodic systems, batched minimization and MD, are in `examples/aceff_examples <https://github.com/Acellera/tensornet/tree/main/examples/aceff_examples>`_.
 
+Older checkpoints (compatibility_load)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-See the examples `<https://github.com/Acellera/tensornet/tree/main/examples/aceff_examples>`_ for more information.
+Checkpoints trained with older versions of the code used a different internal tensor layout (``[N, F, 3, 3]`` instead of the current ``[N, 3, 3, F]``). :py:func:`load_model <tensornet.models.model.load_model>` detects these checkpoints (they contain a ``check_errors`` key in their saved hyper-parameters) and remaps the affected weights automatically, emitting a ``UserWarning``. AceFF-1.0, AceFF-1.1 and AceFF-2.0 are old-format checkpoints and are handled this way; AceFF-2-OMOL already uses the new layout.
 
-
-
+To override the automatic detection, pass ``compatibility_load=True`` (force the remap) or ``compatibility_load=False`` (skip it) to ``load_model`` or ``TensorNetCalculator``.
 
 See `here <https://github.com/Acellera/tensornet/tree/main/examples#loading-checkpoints>`_ for instructions on how to load your own models.
 
@@ -147,7 +156,7 @@ In order to train models on multiple nodes some environment variables have to be
     export MASTER_PORT=12910
 
     mkdir -p output
-    CUDA_VISIBLE_DEVICES=0,1 tensornet-train --conf tensornet/examples/TensorNet-QM9.yaml --num-nodes 2 --log-dir output/
+    CUDA_VISIBLE_DEVICES=0,1 tensornet-train --conf examples/TensorNet-QM9.yaml --num-nodes 2 --log-dir output/
 
 - ``NODE_RANK`` : Integer indicating the node index. Must be `0` for the main node and incremented by one for each additional node.
 - ``MASTER_ADDR`` : Hostname or IP address of the main node. The same for all involved nodes.
@@ -166,4 +175,15 @@ Developer Guide
 Code Style
 ==========
 
-We use `black <https://black.readthedocs.io/en/stable/>`_. Please run ``black`` on your modified
+We use `black <https://black.readthedocs.io/en/stable/>`_. Please run ``black`` on your modified files before committing.
+
+Testing
+=======
+
+Run the tests with ``pytest tests``. Some tests are skipped unless extra conditions are met:
+
+- The AceFF tests in ``tests/test_calculator.py`` need ``huggingface_hub`` and download the AceFF-2.0 checkpoint.
+- The training tests in ``tests/test_module.py`` only run with ``LONG_TRAIN=true``.
+- CUDA tests are skipped when no GPU is available.
+
+See :ref:`implementing-a-new-architecture` for how to add a new model, and :ref:`adding-a-new-dataset` for datasets.

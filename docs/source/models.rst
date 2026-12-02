@@ -286,14 +286,16 @@ TensorNet2 combines TensorNet with an AIMNet2-style neutral charge equilibration
 .. automodule:: tensornet.models.tensornet2
    :noindex:
 
-.. note:: TensorNet2 is referred to as "tensornet2" in the :ref:`configuration-file`.
+.. note:: TensorNet2 is referred to as "tensornet2" in the :ref:`configuration-file`. The number of charge channels is set with ``q_dim`` (``--q-dim``, default 16, the value used by the AceFF-2 models).
+
+.. _implementing-a-new-architecture:
 
 Implementing a new Architecture
 -------------------------------
 
 To implement a new architecture, you need to follow these steps:
 
-1. Create a new class in ``tensornet.models`` that inherits from ``torch.nn.Model``. Follow TensorNet (``tensornet.models.tensornet``) as a template. This is a minimum implementation of a model:
+1. Create a new class in ``tensornet.models`` that inherits from ``torch.nn.Module``. Follow TensorNet (``tensornet.models.tensornet``) as a template. This is a minimum implementation of a model:
 
     .. code-block:: python
 
@@ -315,34 +317,39 @@ To implement a new architecture, you need to follow these steps:
                 vector_features = ...
                 return scalar_features, vector_features, z, pos, batch
 
-2. Add the model to the ``__all__`` list in ``tensornet.models.__init__.py``. This will make the tests pick your model up.
+2. Add the model name to the ``__all_models__`` list in ``tensornet/models/__init__.py``. This will make the tests pick your model up.
 
-3. Tell models.model.create_model how to initialize your module by adding a new entry:
+3. Tell ``tensornet.models.model.create_model`` how to initialize your module by adding a new entry:
 
     .. code-block:: python
 
         elif args["model"] == "mymodule":
-            from tensornet.models.torchmd_mymodule import MyModule
+            from tensornet.models.mymodule import MyModule
             representation_model = MyModule(
                 parameter1=args["parameter1"],
                 parameter2=args["parameter2"],
                 **shared_args,
             )
 
-4. Add any new parameters required to initialize your module to tensornet.scripts.train.get_args:
+4. Add any new parameters required to initialize your module to ``tensornet.scripts.train.get_argparse``:
 
     .. code-block:: python
 
         parser.add_argument('--parameter1', type=int, default=32, help='Parameter1 required by MyModule')
 
-5. Add an example configuration file to ``tensornet/examples`` that uses your model.
+5. Add an example configuration file to ``examples/`` that uses your model.
 
-6. Make tests use your configuration file by adding a case to tests.utils.load_example_args:
+6. The tests build TensorNet from ``examples/TensorNet-QM9.yaml`` and TensorNet2 from ``examples/TensorNet2-QM9.yaml`` (see ``tests/utils.py::load_example_args``). If your model needs parameters that are not in these files, make ``load_example_args`` use your configuration file for your model:
 
     .. code-block:: python
 
-        if model_name == "mymodule":
-            config_file = join(dirname(dirname(__file__)), "examples", "MyModule-QM9.yaml")
+        if config_file is None:
+            if model_name == "mymodule":
+                config_file = join(dirname(dirname(__file__)), "examples", "MyModule-QM9.yaml")
+            elif model_name == "tensornet2":
+                config_file = join(dirname(dirname(__file__)), "examples", "TensorNet2-QM9.yaml")
+            else:
+                config_file = join(dirname(dirname(__file__)), "examples", "TensorNet-QM9.yaml")
 
 At this point, if your module is missing some feature the tests will let you know, and you can add it. If you add a new feature to the package, please add a test for it.
 	 
