@@ -173,6 +173,8 @@ def test_aceff2_coulomb_cutoff(device):
        The Reaction Field correction is small at large cutoffs, so energies
        should be close to the no-cutoff reference.
     """
+    if device == "cuda" and not torch.cuda.is_available():
+        pytest.skip("CUDA not available")
     try:
         from huggingface_hub import hf_hub_download
     except ImportError:
@@ -246,6 +248,8 @@ def test_aceff2_pbc_vs_no_pbc(device):
     The two energies must differ, which proves that PBC is actually applied
     rather than silently ignored.
     """
+    if device == "cuda" and not torch.cuda.is_available():
+        pytest.skip("CUDA not available")
     try:
         from huggingface_hub import hf_hub_download
     except ImportError:
