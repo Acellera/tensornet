@@ -13,7 +13,7 @@ tensornet-train --conf [file].yaml
 The training code will want to save checkpoints and config files in a directory called `logs/`, which you can change either in the config .yaml file or as an additional command line argument: `--log-dir path/to/log-dir`.
 
 ## Loading checkpoints
-Checkpoints written by `tensornet-train` can be loaded using the `load_model` function in TorchMD-Net. Additional model arguments (e.g. turning on force prediction on top of energies) for inference can also be passed to the function:
+Checkpoints written by `tensornet-train` can be loaded using the `load_model` function in TensorNet. Additional model arguments (e.g. turning on force prediction on top of energies) for inference can also be passed to the function:
 ```python
 from tensornet.models.model import load_model
 model = load_model("logs/epoch=359-val_loss=0.0004-test_loss=0.0120.ckpt", derivative=True)
@@ -36,6 +36,6 @@ energies, forces = model(z, pos, batch)
 
 ## Running MD simulations with OpenMM
 
-The example `openmm-integration.py` shows how to run an MD simulation using a pretrained TorchMD-Net module as a force field.
-The connection between OpenMM and TorchMD-Net is done via [OpenMM-Torch](https://github.com/openmm/openmm-torch).
+The example `openmm-integration.py` shows how to run an MD simulation using a pretrained TensorNet module as a force field.
+The connection between OpenMM and TensorNet is done via [OpenMM-Torch](https://github.com/openmm/openmm-torch).
 See the [documentation](https://torchmd-net.readthedocs.io/en/latest/models.html#neural-network-potentials) for more details on this integration.

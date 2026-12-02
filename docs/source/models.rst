@@ -7,10 +7,10 @@ Neural Network Potentials
 .. figure:: img/tmdnet_model.*	    
    :align: center
       
-   Schematic representation of the TorchMD-Net model.
+   Schematic representation of the TensorNet model.
 
 
-In TorchMD-Net a model, abstracted by the :py:mod:`tensornet.models.model.TorchMD_Net` class, is composed of three main components:
+In TensorNet a model, abstracted by the :py:mod:`tensornet.models.model.TorchMD_Net` class, is composed of three main components:
 
 1. **A representation model** that takes atomic numbers and positions (and optionally other per-sample or per-atom properties that the particular model might make use of) as input and outputs a series of per-atom features. The representation model is responsible for encoding the local environment of each atom.
 
@@ -39,7 +39,7 @@ The resulting model can also be used to compute the negative gradient of the out
 Training a model
 ----------------
 
-The typical workflow to obtain a neural network potential in TorchMD-Net starts with :ref:`training <training>` one of the `Available Models`_. During this process you will get a checkpoint file that can be used to load the model for inference.
+The typical workflow to obtain a neural network potential in TensorNet starts with :ref:`training <training>` one of the `Available Models`_. During this process you will get a checkpoint file that can be used to load the model for inference.
 
 Custom training loops
 ~~~~~~~~~~~~~~~~~~~~~
@@ -88,7 +88,7 @@ Training on relative energies
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 It might be useful to train the model on relative energies but then make the model produce total energies when running inference.
-TorchMD-Net supports delta training via the :code:`remove_ref_energy` option. Passing this option when training (either via the :ref:`configuration-file` or using the :ref:`tensornet-train` command line interface) will subtract the reference energy from each atom in a sample before passing it to the model.
+TensorNet supports delta training via the :code:`remove_ref_energy` option. Passing this option when training (either via the :ref:`configuration-file` or using the :ref:`tensornet-train` command line interface) will subtract the reference energy from each atom in a sample before passing it to the model.
 
 .. note:: Delta learning requires a :ref:`dataset <Datasets>` that is compatible with :py:mod:`tensornet.priors.Atomref`.
 
@@ -178,7 +178,7 @@ It is possible to create an ensemble of models by loading multiple checkpoints a
 Integration with MD packages
 -----------------------------
 
-It is possible to use the Neural Network Potentials in TorchMD-Net as force fields for Molecular Dynamics.
+It is possible to use the Neural Network Potentials in TensorNet as force fields for Molecular Dynamics.
 
 OpenMM
 ~~~~~~
@@ -194,7 +194,7 @@ We provide here a minimal example of the wrapper class, but a complete example i
 	import openmm
 	import openmmtorch
 	from tensornet.models.model import load_model
-	# This is a wrapper that links an OpenMM Force with a TorchMD-Net model
+	# This is a wrapper that links an OpenMM Force with a TensorNet model
 	class Wrapper(nn.Module):
 	
 	    def __init__(self, embeddings: Tensor, checkpoint_path: str):
@@ -263,7 +263,7 @@ Additionally, the calculator can be specified in the configuration file of a Tor
 Available Models
 ----------------
 
-TorchMD-Net offers representation models that output a series of per-atom features. Typically one wants to couple this with an :py:mod:`output model <tensornet.models.output_modules>` and perhaps a :py:mod:`prior <tensornet.priors>` to get a single per-batch label (i.e. total energy) and optionally its derivative with respect to the positions (i.e. forces).
+TensorNet offers representation models that output a series of per-atom features. Typically one wants to couple this with an :py:mod:`output model <tensornet.models.output_modules>` and perhaps a :py:mod:`prior <tensornet.priors>` to get a single per-batch label (i.e. total energy) and optionally its derivative with respect to the positions (i.e. forces).
 
 The :py:mod:`TorchMD_Net <tensornet.models.model.TorchMD_Net>` model takes care of putting the pieces together.
 
@@ -335,7 +335,7 @@ To implement a new architecture, you need to follow these steps:
 
         parser.add_argument('--parameter1', type=int, default=32, help='Parameter1 required by MyModule')
 
-5. Add an example configuration file to ``torchmd-net/examples`` that uses your model.
+5. Add an example configuration file to ``tensornet/examples`` that uses your model.
 
 6. Make tests use your configuration file by adding a case to tests.utils.load_example_args:
 

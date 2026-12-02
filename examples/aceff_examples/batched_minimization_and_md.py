@@ -1,4 +1,4 @@
-# This script demonstrates how to do batched minimization of molecules with AceFF torchmd-net models
+# This script demonstrates how to do batched minimization of molecules with AceFF TensorNet models
 # It uses TorchMD for the minimizer and integrator
 # you can install it with:
 # pip install torchmd
@@ -27,7 +27,7 @@ def rdkit_confgen(smiles, N):
 
 
 def mols_to_batch(mols, device="cuda"):
-    """Helper function to convert a group of RDKit molecules into a TorchMD-Net batch.
+    """Helper function to convert a group of RDKit molecules into a TensorNet batch.
 
     This function processes a list of RDKit molecules, handling cases with
     multiple conformers per molecule, and aggregates the data into a one batch
@@ -135,14 +135,14 @@ def batch_to_mols(pos, batch, mols):
 
 
 class Calculator:
-    """A wrapper class to use a torchmd-net model with torchmd"""
+    """A wrapper class to use a TensorNet model with torchmd"""
 
     def __init__(
         self, model_file_path, z, pos, batch, q, device="cuda", derivative=False
     ):
-        """Initializes the Calculator with a specific model and system. z,pos,batch,q should be in torchmd-net style batches
+        """Initializes the Calculator with a specific model and system. z,pos,batch,q should be in TensorNet style batches
         Args:
-            model_file_path (str): Path to the torchmd-net model
+            model_file_path (str): Path to the TensorNet model
             z (torch.Tensor): Atomic numbers, shape [N]
             pos (torch.Tensor): Initial coordinates of the atoms, shape [N,3].
             batch (torch.Tensor): Batch index tensor for the atoms, shape [N]
@@ -153,7 +153,7 @@ class Calculator:
         """
 
         # there are some defaults we need to set
-        # you can pass the standard extra args to torchmd-net models here
+        # you can pass the standard extra args to TensorNet models here
         kwargs = {"max_num_neighbors": 64, "remove_ref_energy": True}
         self.derivative = derivative
         model = load_model(model_file_path, derivative=derivative, **kwargs)
@@ -197,7 +197,7 @@ if __name__ == "__main__":
     # Generate conformers with RDKit
     mols = [rdkit_confgen(smiles, N) for smiles in smiles_list]
 
-    # convert list of RDKit molecules to a torchmd-net style batch
+    # convert list of RDKit molecules to a TensorNet style batch
     device = "cuda"
     z, pos, m, batch, q = mols_to_batch(mols, device=device)
 

@@ -5,15 +5,15 @@ Priors
    :maxdepth: 4
 
 
-Priors in the context of TorchMD-Net are pre-defined models that embed domain-specific knowledge into the neural network. They are used to enforce known physical laws or empirical observations that are not automatically learned by the neural network. This inclusion enhances the predictive accuracy of the network, particularly in scenarios where training data may be limited or where the network needs to generalize beyond the scope of its training set.
+Priors in the context of TensorNet are pre-defined models that embed domain-specific knowledge into the neural network. They are used to enforce known physical laws or empirical observations that are not automatically learned by the neural network. This inclusion enhances the predictive accuracy of the network, particularly in scenarios where training data may be limited or where the network needs to generalize beyond the scope of its training set.
 
 The primary role of priors is to guide the learning process of the network by imposing constraints based on physical principles. For example, a prior might reflect known chemical properties or sum a Coulomb interaction to the energy predicted by the network.
 
 
-Using Priors in TorchMD-Net
+Using Priors in TensorNet
 ---------------------------
 
-There are two ways of using a dataset in TorchMD-Net, depending on whether you are using the Python API (for instance to run inferences) or the command line interface (for training).
+There are two ways of using a dataset in TensorNet, depending on whether you are using the Python API (for instance to run inferences) or the command line interface (for training).
 
 Via a configuration file
 ~~~~~~~~~~~~~~~~~~~~~~~~

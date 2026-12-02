@@ -1,10 +1,12 @@
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
-[![CI](https://github.com/torchmd/torchmd-net/actions/workflows/workflow.yml/badge.svg)](https://github.com/torchmd/torchmd-net/actions/workflows/workflow.yml)
+[![CI](https://github.com/Acellera/tensornet/actions/workflows/workflow.yml/badge.svg)](https://github.com/Acellera/tensornet/actions/workflows/workflow.yml)
 [![Documentation Status](https://readthedocs.org/projects/torchmd-net/badge/?version=latest)](https://torchmd-net.readthedocs.io/en/latest/?badge=latest)  
 
-# TorchMD-NET
+# TensorNet
 
-TorchMD-NET provides state-of-the-art neural networks potentials (NNPs) and a mechanism to train them. It offers efficient and fast implementations if several NNPs and it is integrated in GPU-accelerated molecular dynamics code like [ACEMD](https://www.acellera.com/products/molecular-dynamics-software-gpu-acemd/), [OpenMM](https://www.openmm.org) and [TorchMD](https://github.com/torchmd/torchmd). TorchMD-NET exposes its NNPs as [PyTorch](https://pytorch.org) modules.
+TensorNet provides state-of-the-art neural network potentials (NNPs) based on the [TensorNet](https://arxiv.org/abs/2306.06482) and [TensorNet2](https://arxiv.org/abs/2601.00581) architectures, and a mechanism to train them. It is integrated with GPU-accelerated molecular dynamics codes like [ACEMD](https://www.acellera.com/products/molecular-dynamics-software-gpu-acemd/), [OpenMM](https://www.openmm.org) and [TorchMD](https://github.com/torchmd/torchmd), and exposes its NNPs as [PyTorch](https://pytorch.org) modules.
+
+TensorNet is based on [TorchMD-Net](https://github.com/torchmd/torchmd-net).
 
 
 ## Documentation
@@ -42,15 +44,15 @@ Again here CUDA can be replaced with any version supported by the current pytorc
 
 ### Install from source  
 
-TorchMD-Net is installed using pip with `pip install -e .` to create an editable install.  
+TensorNet is installed using pip with `pip install -e .` to create an editable install.  
 
 ## Usage
-Specifying training arguments can either be done via a configuration yaml file or through command line arguments directly. Several examples of architectural and training specifications for some models and datasets can be found in [examples/](https://github.com/torchmd/torchmd-net/tree/main/examples). Note that if a parameter is present both in the yaml file and the command line, the command line version takes precedence.
+Specifying training arguments can either be done via a configuration yaml file or through command line arguments directly. Several examples of architectural and training specifications for some models and datasets can be found in [examples/](https://github.com/Acellera/tensornet/tree/main/examples). Note that if a parameter is present both in the yaml file and the command line, the command line version takes precedence.
 GPUs can be selected by setting the `CUDA_VISIBLE_DEVICES` environment variable. Otherwise, the argument `--ngpus` can be used to select the number of GPUs to train on (-1, the default, uses all available GPUs or the ones specified in `CUDA_VISIBLE_DEVICES`). Keep in mind that the [GPU ID reported by nvidia-smi might not be the same as the one `CUDA_VISIBLE_DEVICES` uses](https://stackoverflow.com/questions/26123252/inconsistency-of-ids-between-nvidia-smi-l-and-cudevicegetname).  
 For example, to train TensorNet on the QM9 dataset with the architectural and training hyperparameters in `examples/TensorNet-QM9.yaml`, one can run:
 ```shell
 mkdir output
-CUDA_VISIBLE_DEVICES=0 tensornet-train --conf torchmd-net/examples/TensorNet-QM9.yaml --log-dir output/
+CUDA_VISIBLE_DEVICES=0 tensornet-train --conf tensornet/examples/TensorNet-QM9.yaml --log-dir output/
 ``` 
 Run `tensornet-train --help` to see all available options and their descriptions.
 
@@ -58,7 +60,7 @@ Run `tensornet-train --help` to see all available options and their descriptions
 
 ### AceFF
 Trained [AceFF models](https://huggingface.co/collections/Acellera/aceff-machine-learning-potentials) can be loaded and used for inference.
-Please see [here](https://github.com/torchmd/torchmd-net/tree/main/examples/aceff_examples) for example scripts.
+Please see [here](https://github.com/Acellera/tensornet/tree/main/examples/aceff_examples) for example scripts.
 
 #### Loading AceFF models with `load_model`
 
@@ -97,7 +99,7 @@ remap) or `compatibility_load=False` (suppress remap) explicitly to either `load
 `TMDNETCalculator`.
 
 
-To load your own trained models see [here](https://github.com/torchmd/torchmd-net/tree/main/examples#loading-checkpoints) for instructions on how to load pretrained models.
+To load your own trained models see [here](https://github.com/Acellera/tensornet/tree/main/examples#loading-checkpoints) for instructions on how to load pretrained models.
 
 ## Creating a new dataset
 If you want to train on custom data, first have a look at `tensornet.datasets.Custom`, which provides functionalities for 
@@ -123,7 +125,7 @@ export MASTER_ADDR=hostname1
 export MASTER_PORT=12910
 
 mkdir -p output
-CUDA_VISIBLE_DEVICES=0,1 tensornet-train --conf torchmd-net/examples/TensorNet-QM9.yaml --num-nodes 2 --log-dir output/
+CUDA_VISIBLE_DEVICES=0,1 tensornet-train --conf tensornet/examples/TensorNet-QM9.yaml --num-nodes 2 --log-dir output/
 ```
 
 - `NODE_RANK` : Integer indicating the node index. Must be `0` for the main node and incremented by one for each additional node.
@@ -138,7 +140,7 @@ CUDA_VISIBLE_DEVICES=0,1 tensornet-train --conf torchmd-net/examples/TensorNet-Q
 
 
 ## Cite
-If you use TorchMD-NET in your research, please cite the following papers:
+If you use TensorNet in your research, please cite the following papers:
 
 #### Main reference
 
@@ -216,7 +218,7 @@ class MyModule(nn.Module):
    parser.add_argument('--parameter1', type=int, default=32, help='Parameter1 required by MyModule')
    ...
  ```
- **5.** Add an example configuration file to `torchmd-net/examples` that uses your model.  
+ **5.** Add an example configuration file to `tensornet/examples` that uses your model.  
  **6.** Make tests use your configuration file by adding a case to tests.utils.load_example_args. For instance:  
  ```python
  if model_name == "mymodule":

@@ -1,11 +1,11 @@
 # AceFF
 
 
-Pretained AceFF models are available for use with TorchMD-Net.
+Pretained AceFF models are available for use with TensorNet.
 
 The models can be downloaded from HuggingFace https://huggingface.co/collections/Acellera/aceff-machine-learning-potentials
 
-They can be used stand-alone with torchmd-net:
+They can be used stand-alone with TensorNet:
 ```python
 import torch
 from tensornet.models.model import load_model
@@ -25,7 +25,7 @@ energy, forces = model(z, pos)
 ```
 
 ## ASE calculator
-They can also be used with the torchmd-net ASE calculator
+They can also be used with the TensorNet ASE calculator
 
 ```python
 from ase.build import molecule

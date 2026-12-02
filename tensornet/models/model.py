@@ -405,7 +405,7 @@ def create_prior_models(args, dataset=None):
 
 
 class TorchMD_Net(nn.Module):
-    """The main TorchMD-Net model.
+    """The main TensorNet model.
 
     The TorchMD_Net class combines a given representation model (such as TensorNet),
     an output model (such as the scalar output module), and a prior model (such as the atomref prior).
@@ -595,9 +595,9 @@ class TorchMD_Net(nn.Module):
 
 
 class Ensemble(torch.nn.ModuleList):
-    """Average predictions over an ensemble of TorchMD-Net models.
+    """Average predictions over an ensemble of TensorNet models.
 
-       This module behaves like a single TorchMD-Net model, but its forward method returns the average and standard deviation of the predictions over all models it was initialized with.
+       This module behaves like a single TensorNet model, but its forward method returns the average and standard deviation of the predictions over all models it was initialized with.
 
     Args:
         modules (List[nn.Module]): List of :py:mod:`TorchMD_Net` models to average predictions over.

@@ -24,7 +24,7 @@ tranforms = {
 
 
 class External:
-    """This is an adapter to use TorchMD-Net models in TorchMD.
+    """This is an adapter to use TensorNet models in TorchMD.
 
     Parameters
     ----------
@@ -181,7 +181,7 @@ import ase.calculators.calculator as ase_calc
 
 
 class TMDNETCalculator(ase_calc.Calculator):
-    """This is an adapter to use TorchMD-Net models as an ASE Calculator.
+    """This is an adapter to use TensorNet models as an ASE Calculator.
 
     Parameters
     ----------

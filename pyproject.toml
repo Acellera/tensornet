@@ -1,6 +1,6 @@
 [project]
 name = "tensornet"
-description = "TorchMD-NET provides state-of-the-art neural networks potentials for biomolecular systems"
+description = "TensorNet provides state-of-the-art neural network potentials for molecular systems"
 authors = [{ name = "Acellera", email = "info@acellera.com" }]
 readme = "README.md"
 license = "MIT"
@@ -23,8 +23,8 @@ dependencies = [
 ]
 
 [project.urls]
-"Homepage" = "https://github.com/torchmd/torchmd-net"
-"Bug Tracker" = "https://github.com/torchmd/torchmd-net/issues"
+"Homepage" = "https://github.com/Acellera/tensornet"
+"Bug Tracker" = "https://github.com/Acellera/tensornet/issues"
 
 [project.scripts]
 tensornet-train = "tensornet.scripts.train:main"

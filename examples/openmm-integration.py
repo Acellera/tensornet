@@ -1,4 +1,4 @@
-# This script shows how to use a TorchMD-Net model as a force field in OpenMM
+# This script shows how to use a TensorNet model as a force field in OpenMM
 # We will run some simulation steps with OpenMM on chignolin using a pretrained model.
 
 try:
@@ -18,7 +18,7 @@ from openmm.unit import *
 from tensornet.models.model import load_model
 
 
-# This is a wrapper that links an OpenMM Force with a TorchMD-Net model
+# This is a wrapper that links an OpenMM Force with a TensorNet model
 class Wrapper(torch.nn.Module):
 
     def __init__(self, embeddings, model):

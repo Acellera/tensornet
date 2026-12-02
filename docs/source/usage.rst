@@ -6,7 +6,7 @@ Usage
 Training an existing model
 ==========================
 
-Specifying training arguments can either be done via a :ref:`configuration YAML file <configuration-file>` or through command line arguments directly, see the :ref:`tensornet-train <tensornet-train>` utility for more info. Several examples of architectural and training specifications for some models and datasets can be found in `examples <https://github.com/torchmd/torchmd-net/tree/main/examples>`_.
+Specifying training arguments can either be done via a :ref:`configuration YAML file <configuration-file>` or through command line arguments directly, see the :ref:`tensornet-train <tensornet-train>` utility for more info. Several examples of architectural and training specifications for some models and datasets can be found in `examples <https://github.com/Acellera/tensornet/tree/main/examples>`_.
 
 GPUs can be selected by setting the `CUDA_VISIBLE_DEVICES` environment variable. Otherwise, the argument `--ngpus` can be used to select the number of GPUs to train on (-1, the default, uses all available GPUs or the ones specified in `CUDA_VISIBLE_DEVICES`).
 
@@ -20,7 +20,7 @@ For example, to train TensorNet on the QM9 dataset with the architectural and tr
 .. code:: bash
 
     mkdir output
-    CUDA_VISIBLE_DEVICES=0 tensornet-train --conf torchmd-net/examples/TensorNet-QM9.yaml --log-dir output/
+    CUDA_VISIBLE_DEVICES=0 tensornet-train --conf tensornet/examples/TensorNet-QM9.yaml --log-dir output/
 
 Run `tensornet-train --help` to see all available options and their descriptions.
 
@@ -32,11 +32,11 @@ Pretrained Models
 AceFF 
 ^^^^^
 
-Pretained AceFF models are available for use with TorchMD-Net.
+Pretained AceFF models are available for use with TensorNet.
 
 The models can be downloaded from HuggingFace https://huggingface.co/collections/Acellera/aceff-machine-learning-potentials
 
-They can be used stand-alone with torchmd-net:
+They can be used stand-alone with TensorNet:
 
 .. code:: python
 
@@ -59,7 +59,7 @@ They can be used stand-alone with torchmd-net:
 
 ASE calculator
 ^^^^^^^^^^^^^^
-They can also be used with the torchmd-net ASE calculator
+They can also be used with the TensorNet ASE calculator
 
 .. code:: python
     
@@ -85,12 +85,12 @@ They can also be used with the torchmd-net ASE calculator
 
 
 
-See the examples `<https://github.com/torchmd/torchmd-net/tree/main/examples/aceff_examples>`_ for more information.
+See the examples `<https://github.com/Acellera/tensornet/tree/main/examples/aceff_examples>`_ for more information.
 
 
 
 
-See `here <https://github.com/torchmd/torchmd-net/tree/main/examples#loading-checkpoints>`_ for instructions on how to load your own models.
+See `here <https://github.com/Acellera/tensornet/tree/main/examples#loading-checkpoints>`_ for instructions on how to load your own models.
 
 Custom Prior Models
 ===================
@@ -100,9 +100,9 @@ In addition to implementing a custom dataset class, it is also possible to add a
 Periodic Boundary Conditions
 ============================
 
-TorchMD-Net supports periodic boundary conditions with arbitrary triclinic boxes.
+TensorNet supports periodic boundary conditions with arbitrary triclinic boxes.
 
-Periodic boundary conditions can be enabled in several ways, depending on how you are using TorchMD-Net:
+Periodic boundary conditions can be enabled in several ways, depending on how you are using TensorNet:
 #. Pass the `box-vecs` option in the :ref:`configuration file <configuration-file>`.
 #. Pass the ``--box-vecs`` argument to the :ref:`tensornet-train <tensornet-train>` utility.
 #. Choose or write a dataset that provides a box for each sample. See for instance the :py:mod:`tensornet.datasets.WaterBox` dataset.
@@ -131,7 +131,7 @@ CUDA Graphs
 
 TensorNet is capturable into a `CUDA graph <https://developer.nvidia.com/blog/cuda-graphs/>`_ with the right options. This can dramatically increase performance during inference. The dynamically-shaped nature of training makes CUDA graphs not an option in most practical cases.
 
-For TensorNet to be CUDA-graph compatible, `static_shapes` must be `True`. Manually capturing a piece of code can be challenging, instead, to take advantage of CUDA graphs you can use :py:mod:`tensornet.calculators.External`, which helps integrating a Torchmd-NET model into another code, or `OpenMM-Torch <https://github.com/openmm/openmm-torch>`_ if you are using OpenMM.
+For TensorNet to be CUDA-graph compatible, `static_shapes` must be `True`. Manually capturing a piece of code can be challenging, instead, to take advantage of CUDA graphs you can use :py:mod:`tensornet.calculators.External`, which helps integrating a TensorNet model into another code, or `OpenMM-Torch <https://github.com/openmm/openmm-torch>`_ if you are using OpenMM.
 
 
 
@@ -147,7 +147,7 @@ In order to train models on multiple nodes some environment variables have to be
     export MASTER_PORT=12910
 
     mkdir -p output
-    CUDA_VISIBLE_DEVICES=0,1 tensornet-train --conf torchmd-net/examples/TensorNet-QM9.yaml --num-nodes 2 --log-dir output/
+    CUDA_VISIBLE_DEVICES=0,1 tensornet-train --conf tensornet/examples/TensorNet-QM9.yaml --num-nodes 2 --log-dir output/
 
 - ``NODE_RANK`` : Integer indicating the node index. Must be `0` for the main node and incremented by one for each additional node.
 - ``MASTER_ADDR`` : Hostname or IP address of the main node. The same for all involved nodes.

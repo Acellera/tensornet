@@ -1,13 +1,15 @@
-Welcome to the TorchMD-NET Documentation!
-=========================================
+Welcome to the TensorNet Documentation!
+=======================================
 
-TorchMD-NET provides state-of-the-art neural networks potentials (NNPs) and a mechanism to train them. It offers efficient and fast implementations of several NNPs and is integrated with GPU-accelerated molecular dynamics code like `ACEMD <https://www.acellera.com/products/molecular-dynamics-software-gpu-acemd/>`_, `OpenMM <https://www.openmm.org>`_, and `TorchMD <https://github.com/torchmd/torchmd>`_. TorchMD-NET exposes its NNPs as `PyTorch <https://pytorch.org>`_ modules.
+TensorNet provides state-of-the-art neural network potentials (NNPs) based on the TensorNet and TensorNet2 architectures, and a mechanism to train them. It is integrated with GPU-accelerated molecular dynamics codes like `ACEMD <https://www.acellera.com/products/molecular-dynamics-software-gpu-acemd/>`_, `OpenMM <https://www.openmm.org>`_, and `TorchMD <https://github.com/torchmd/torchmd>`_, and exposes its NNPs as `PyTorch <https://pytorch.org>`_ modules.
+
+TensorNet is based on `TorchMD-Net <https://github.com/torchmd/torchmd-net>`_.
 
 
 Cite
 ====
 
-If you use TorchMD-NET in your research, please cite the following papers:
+If you use TensorNet in your research, please cite the following papers:
 
 Main reference
 ~~~~~~~~~

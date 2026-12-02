@@ -8,7 +8,7 @@ Datasets
 Using a Dataset
 ---------------
 
-There are two ways of using a dataset in TorchMD-Net, depending on whether you are using the Python API (for instance to run inferences) or the command line interface (for training).
+There are two ways of using a dataset in TensorNet, depending on whether you are using the Python API (for instance to run inferences) or the command line interface (for training).
 
 Via a configuration file
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -27,7 +27,7 @@ Take a look at one of the example configuration files. As an example lets set up
 Via the Python API
 ~~~~~~~~~~~~~~~~~~
 
-TorchMD-Net datasets are inherited from `torch Geometric datasets <https://pytorch-geometric.readthedocs.io/en/latest/tutorial/create_dataset.html>`_, you may use them whenever the PyTorch Geometric datasets are used. For instance, to load the QM9 dataset, you may use the following code:
+TensorNet datasets are inherited from `torch Geometric datasets <https://pytorch-geometric.readthedocs.io/en/latest/tutorial/create_dataset.html>`_, you may use them whenever the PyTorch Geometric datasets are used. For instance, to load the QM9 dataset, you may use the following code:
 
 .. code:: python
 

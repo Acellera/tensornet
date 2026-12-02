@@ -28,14 +28,14 @@ Again here CUDA can be replaced with any version supported by the current pytorc
 
 Install from source
 -------------------
-For development purposes, we recommend using `uv <https://docs.astral.sh/uv/>`_ to install the TorchMD-Net in editable mode. 
-After installing uv, run the following command to install the TorchMD-Net and its dependencies in editable mode.
+For development purposes, we recommend using `uv <https://docs.astral.sh/uv/>`_ to install TensorNet in editable mode. 
+After installing uv, run the following command to install TensorNet and its dependencies in editable mode.
 
 .. code-block:: shell
 
    uv sync
 
 This will install the package alongside PyTorch for CUDA 12.6. To change the CUDA version, 
-edit the `pyproject.toml <https://github.com/torchmd/torchmd-net/blob/main/pyproject.toml>`_ file and change the `torch` dependency to the desired version.
+edit the `pyproject.toml <https://github.com/Acellera/tensornet/blob/main/pyproject.toml>`_ file and change the `torch` dependency to the desired version.
 
 

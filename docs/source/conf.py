@@ -5,8 +5,8 @@
 # Configuration file for the Sphinx documentation builder.
 
 # -- Project information
-project = "TorchMD-Net"
-author = "RaulPPelaez"
+project = "TensorNet"
+author = "Acellera"
 
 import git
 

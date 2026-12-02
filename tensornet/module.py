@@ -62,7 +62,7 @@ class LossFunction:
 
 class LNNP(LightningModule):
     """
-    Lightning wrapper for the Neural Network Potentials in TorchMD-Net.
+    Lightning wrapper for the Neural Network Potentials in TensorNet.
 
     Args:
         hparams (dict): A dictionary containing the hyperparameters of the model.

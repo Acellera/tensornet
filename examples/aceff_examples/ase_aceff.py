@@ -1,5 +1,5 @@
 # This script shows how to use the Atomic Simulation Environment Calculator (ASE)
-# inferface of TorchMD-Net with an AceFF model
+# inferface of TensorNet with an AceFF model
 import time
 import sys
 import ase
