@@ -61,7 +61,8 @@ templates_path = ["_templates"]
 
 # -- Options for HTML output
 
-html_theme = "sphinx_rtd_theme"
+html_theme = "furo"
+html_title = "TensorNet"
 
 # -- Options for EPUB output
 epub_show_urls = "footnote"
@@ -83,8 +84,4 @@ autodoc_default_options = {
 exclude_patterns = [
     "generated/tensornet.datasets.*.rst",
     "generated/tensornet.scripts.*rst",
-]
-html_static_path = ["../_static"]
-html_css_files = [
-    "style.css",
 ]
