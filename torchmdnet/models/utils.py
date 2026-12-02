@@ -6,116 +6,9 @@ import math
 from typing import Optional, Tuple
 import torch
 from torch import nn, Tensor
-import torch.nn.functional as F
 from torchmdnet.extensions.ops import get_neighbor_pairs_kernel
 import warnings
 from ase.data import covalent_radii
-
-
-def visualize_basis(basis_type, num_rbf=50, cutoff_lower=0, cutoff_upper=5):
-    """
-    Function for quickly visualizing a specific basis. This is useful for inspecting
-    the distance coverage of basis functions for non-default lower and upper cutoffs.
-
-    Args:
-        basis_type (str): Specifies the type of basis functions used. Can be one of
-            ['gauss',expnorm']
-        num_rbf (int, optional): The number of basis functions.
-            (default: :obj:`50`)
-        cutoff_lower (float, optional): The lower cutoff of the basis.
-            (default: :obj:`0`)
-        cutoff_upper (float, optional): The upper cutoff of the basis.
-            (default: :obj:`5`)
-    """
-    import matplotlib.pyplot as plt
-
-    distances = torch.linspace(cutoff_lower - 1, cutoff_upper + 1, 1000)
-    basis_kwargs = {
-        "num_rbf": num_rbf,
-        "cutoff_lower": cutoff_lower,
-        "cutoff_upper": cutoff_upper,
-    }
-    basis_expansion = rbf_class_mapping[basis_type](**basis_kwargs)
-    expanded_distances = basis_expansion(distances)
-
-    for i in range(expanded_distances.shape[-1]):
-        plt.plot(distances.numpy(), expanded_distances[:, i].detach().numpy())
-    plt.show()
-
-
-class NeighborEmbedding(nn.Module):
-    def __init__(
-        self,
-        hidden_channels,
-        num_rbf,
-        cutoff_lower,
-        cutoff_upper,
-        max_z=100,
-        dtype=torch.float32,
-    ):
-        """
-        The ET architecture assigns two  learned vectors to each atom type
-        zi. One  is used to  encode information  specific to an  atom, the
-        other (this  class) takes  the role  of a  neighborhood embedding.
-        The neighborhood embedding, which is  an embedding of the types of
-        neighboring atoms, is multiplied by a distance filter.
-
-
-        This embedding allows  the network to store  information about the
-        interaction of atom pairs.
-
-        See eq. 3 in https://arxiv.org/pdf/2202.02541.pdf for more details.
-        """
-        super(NeighborEmbedding, self).__init__()
-        self.embedding = nn.Embedding(max_z, hidden_channels, dtype=dtype)
-        self.distance_proj = nn.Linear(num_rbf, hidden_channels, dtype=dtype)
-        self.combine = nn.Linear(hidden_channels * 2, hidden_channels, dtype=dtype)
-        self.cutoff = CosineCutoff(cutoff_lower, cutoff_upper)
-
-        self.reset_parameters()
-
-    def reset_parameters(self):
-        self.embedding.reset_parameters()
-        nn.init.xavier_uniform_(self.distance_proj.weight)
-        nn.init.xavier_uniform_(self.combine.weight)
-        self.distance_proj.bias.data.fill_(0)
-        self.combine.bias.data.fill_(0)
-
-    def forward(
-        self,
-        z: Tensor,
-        x: Tensor,
-        edge_index: Tensor,
-        edge_weight: Tensor,
-        edge_attr: Tensor,
-    ) -> Tensor:
-        """
-        Args:
-            z (Tensor): Atomic numbers of shape :obj:`[num_nodes]`
-            x (Tensor): Node feature matrix (atom positions) of shape :obj:`[num_nodes, 3]`
-            edge_index (Tensor): Graph connectivity (list of neighbor pairs) with shape :obj:`[2, num_edges]`
-            edge_weight (Tensor): Edge weight vector of shape :obj:`[num_edges]`
-            edge_attr (Tensor): Edge attribute matrix of shape :obj:`[num_edges, 3]`
-        Returns:
-            x_neighbors (Tensor): The embedding of the neighbors of each atom of shape :obj:`[num_nodes, hidden_channels]`
-        """
-        # remove self loops
-        mask = edge_index[0] != edge_index[1]
-        if not mask.all():
-            edge_index = edge_index[:, mask]
-            edge_weight = edge_weight[mask]
-            edge_attr = edge_attr[mask]
-
-        C = self.cutoff(edge_weight)
-        W = self.distance_proj(edge_attr) * C.view(-1, 1)
-
-        x_neighbors = self.embedding(z)
-        msg = W * x_neighbors.index_select(0, edge_index[1])
-        x_neighbors = torch.zeros(
-            z.shape[0], x.shape[1], dtype=x.dtype, device=x.device
-        ).index_add(0, edge_index[0], msg)
-        x_neighbors = self.combine(torch.cat([x, x_neighbors], dim=1))
-        return x_neighbors
 
 
 class OptimizedDistance(torch.nn.Module):
@@ -438,22 +331,6 @@ class GLU(nn.Module):
         return self.W(x) * self.act(self.V(x))
 
 
-class ShiftedSoftplus(nn.Module):
-    r"""Applies the ShiftedSoftplus function :math:`\text{ShiftedSoftplus}(x) = \frac{1}{\beta} *
-    \log(1 + \exp(\beta * x))-\log(2)` element-wise.
-
-    SoftPlus is a smooth approximation to the ReLU function and can be used
-    to constrain the output of a machine to always be positive.
-    """
-
-    def __init__(self):
-        super(ShiftedSoftplus, self).__init__()
-        self.shift = torch.log(torch.tensor(2.0)).item()
-
-    def forward(self, x):
-        return F.softplus(x) - self.shift
-
-
 class Swish(nn.Module):
     """Swish activation function as defined in https://arxiv.org/pdf/1710.05941 :
 
@@ -579,81 +456,6 @@ class MLP(nn.Module):
     def forward(self, x):
         x = self.layers(x)
         return x
-
-
-class GatedEquivariantBlock(nn.Module):
-    """Gated Equivariant Block as defined in Schütt et al. (2021):
-    Equivariant message passing for the prediction of tensorial properties and molecular spectra
-    """
-
-    def __init__(
-        self,
-        hidden_channels,
-        out_channels,
-        intermediate_channels=None,
-        activation="silu",
-        scalar_activation=False,
-        dtype=torch.float,
-    ):
-        super(GatedEquivariantBlock, self).__init__()
-        self.out_channels = out_channels
-
-        if intermediate_channels is None:
-            intermediate_channels = hidden_channels
-
-        self.vec1_proj = nn.Linear(
-            hidden_channels, hidden_channels, bias=False, dtype=dtype
-        )
-        self.vec2_proj = nn.Linear(
-            hidden_channels, out_channels, bias=False, dtype=dtype
-        )
-
-        act_class = act_class_mapping[activation]
-        self.update_net = MLP(
-            in_channels=hidden_channels * 2,
-            out_channels=out_channels * 2,
-            hidden_channels=intermediate_channels,
-            activation=activation,
-            num_hidden_layers=0,
-            dtype=dtype,
-        )
-        self.act = act_class() if scalar_activation else None
-
-    def reset_parameters(self):
-        nn.init.xavier_uniform_(self.vec1_proj.weight)
-        nn.init.xavier_uniform_(self.vec2_proj.weight)
-        self.update_net.reset_parameters()
-
-    def forward(self, x, v):
-        vec1_buffer = self.vec1_proj(v)
-
-        # detach zero-entries to avoid NaN gradients during force loss backpropagation
-        vec1 = torch.zeros(
-            vec1_buffer.size(0),
-            vec1_buffer.size(2),
-            device=vec1_buffer.device,
-            dtype=vec1_buffer.dtype,
-        )
-        mask = (vec1_buffer != 0).view(vec1_buffer.size(0), -1).any(dim=1)
-        if not mask.all():
-            warnings.warn(
-                (
-                    f"Skipping gradients for {(~mask).sum()} atoms due to vector features being zero. "
-                    "This is likely due to atoms being outside the cutoff radius of any other atom. "
-                    "These atoms will not interact with any other atom unless you change the cutoff."
-                )
-            )
-        vec1[mask] = torch.norm(vec1_buffer[mask], dim=-2)
-
-        vec2 = self.vec2_proj(v)
-
-        x = torch.cat([x, vec1], dim=-1)
-        x, v = torch.split(self.update_net(x), self.out_channels, dim=-1)
-        v = v.unsqueeze(1) * vec2
-
-        if self.act is not None:
-            x = self.act(x)
-        return x, v
 
 
 def _broadcast(src: torch.Tensor, other: torch.Tensor, dim: int):
@@ -786,7 +588,6 @@ class RepulsionZBL(nn.Module):
 rbf_class_mapping = {"gauss": GaussianSmearing, "expnorm": ExpNormalSmearing}
 
 act_class_mapping = {
-    "ssp": ShiftedSoftplus,
     "silu": nn.SiLU,
     "tanh": nn.Tanh,
     "sigmoid": nn.Sigmoid,
