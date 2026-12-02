@@ -29,7 +29,7 @@ They can also be used with the TensorNet ASE calculator
 
 ```python
 from ase.build import molecule
-from tensornet.calculators import TMDNETCalculator
+from tensornet.calculators import TensorNetCalculator
 from huggingface_hub import hf_hub_download
 
 model_file_path = hf_hub_download(
@@ -37,7 +37,7 @@ model_file_path = hf_hub_download(
     filename="aceff_v2.0.ckpt"
 )
 
-calc  = TMDNETCalculator(model_file_path, device='cuda')
+calc  = TensorNetCalculator(model_file_path, device='cuda')
 
 atoms = molecule('C2H6')
 atoms.calc = calc

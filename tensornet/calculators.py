@@ -180,7 +180,7 @@ class External:
 import ase.calculators.calculator as ase_calc
 
 
-class TMDNETCalculator(ase_calc.Calculator):
+class TensorNetCalculator(ase_calc.Calculator):
     """This is an adapter to use TensorNet models as an ASE Calculator.
 
     Parameters
@@ -318,3 +318,7 @@ class TMDNETCalculator(ase_calc.Calculator):
         self.results["energy"] = energy.detach().cpu().item()
         self.results["forces"] = forces.detach().cpu().numpy()
         self.evals += 1
+
+
+# Old name, kept so existing code keeps working.
+TMDNETCalculator = TensorNetCalculator

@@ -92,7 +92,7 @@ def test_ase_calculator(device):
     if platform.system() == "Windows":
         pytest.skip("Skipping test on Windows")
 
-    from tensornet.calculators import TMDNETCalculator
+    from tensornet.calculators import TensorNetCalculator
     from ase.io import read
     from ase import units
     from ase.md.langevin import Langevin
@@ -131,7 +131,7 @@ def test_ase_calculator(device):
     curr_dir = os.path.dirname(__file__)
 
     checkpoint = join(curr_dir, "example_tensornet.ckpt")
-    calc = TMDNETCalculator(checkpoint, device=device)
+    calc = TensorNetCalculator(checkpoint, device=device)
 
     atoms = read(join(curr_dir, "caffeine.pdb"))
     atoms.calc = calc
@@ -156,7 +156,7 @@ def test_ase_calculator(device):
     dyn.run(steps=nsteps)
 
     # Now we can do the same but enabling torch.compile for increased speed
-    calc = TMDNETCalculator(checkpoint, device=device, compile=True)
+    calc = TensorNetCalculator(checkpoint, device=device, compile=True)
     atoms.calc = calc
     # Run more dynamics
     dyn.run(steps=nsteps)
@@ -164,7 +164,7 @@ def test_ase_calculator(device):
 
 @pytest.mark.parametrize("device", ["cpu", "cuda"])
 def test_aceff2_coulomb_cutoff(device):
-    """Test AceFF-2 on caffeine (no PBC) with TMDNETCalculator.
+    """Test AceFF-2 on caffeine (no PBC) with TensorNetCalculator.
 
     1. Compute energy with no coulomb_cutoff (all-to-all N^2 Coulomb).
     2. Compute energy with very large cutoff
@@ -185,7 +185,7 @@ def test_aceff2_coulomb_cutoff(device):
     except Exception:
         pytest.skip("Could not download AceFF-2.0 model from HuggingFace")
 
-    from tensornet.calculators import TMDNETCalculator
+    from tensornet.calculators import TensorNetCalculator
     from ase.io import read
     import numpy as np
     import os
@@ -196,12 +196,12 @@ def test_aceff2_coulomb_cutoff(device):
     # --- reference: no coulomb_cutoff, all-to-all Coulomb, no PBC ---
     atoms_ref = read(caffeine_pdb)
     atoms_ref.info["charge"] = 0
-    calc_ref = TMDNETCalculator(model_file_path, device=device)
+    calc_ref = TensorNetCalculator(model_file_path, device=device)
     atoms_ref.calc = calc_ref
     energy_no_cutoff = atoms_ref.get_potential_energy()
 
     # in the limit of infinite cutoff the reaction field calculation should give the same energy
-    calc_inf = TMDNETCalculator(
+    calc_inf = TensorNetCalculator(
         model_file_path, device=device, coulomb_cutoff=1e6, coulomb_max_num_neighbors=20
     )
     atoms_inf = read(caffeine_pdb)
@@ -219,7 +219,7 @@ def test_aceff2_coulomb_cutoff(device):
     for cutoff in [2000.0, 200.0, 100.0, 50.0, 20.0]:
         atoms_c = read(caffeine_pdb)
         atoms_c.info["charge"] = 0
-        calc_c = TMDNETCalculator(
+        calc_c = TensorNetCalculator(
             model_file_path,
             device=device,
             coulomb_cutoff=cutoff,
@@ -236,7 +236,7 @@ def test_aceff2_coulomb_cutoff(device):
 
 @pytest.mark.parametrize("device", ["cpu", "cuda"])
 def test_aceff2_pbc_vs_no_pbc(device):
-    """Test AceFF-2 on explicit-solvent alanine-dipeptide with TMDNETCalculator.
+    """Test AceFF-2 on explicit-solvent alanine-dipeptide with TensorNetCalculator.
 
     The PDB has a CRYST1 record (cell ~32.8 x 32.9 x 31.9 Å, 2269 atoms).
 
@@ -258,7 +258,7 @@ def test_aceff2_pbc_vs_no_pbc(device):
     except Exception:
         pytest.skip("Could not download AceFF-2.0 model from HuggingFace")
 
-    from tensornet.calculators import TMDNETCalculator
+    from tensornet.calculators import TensorNetCalculator
     from ase.io import read
     import numpy as np
     import os
@@ -275,7 +275,7 @@ def test_aceff2_pbc_vs_no_pbc(device):
     atoms_nopbc = read(pdb_path)
     atoms_nopbc.info["charge"] = 0
     atoms_nopbc.pbc = False
-    calc_nopbc = TMDNETCalculator(
+    calc_nopbc = TensorNetCalculator(
         model_file_path, device=device, coulomb_cutoff=coulomb_cutoff
     )
     atoms_nopbc.calc = calc_nopbc
@@ -286,7 +286,7 @@ def test_aceff2_pbc_vs_no_pbc(device):
     atoms_pbc = read(pdb_path)
     atoms_pbc.info["charge"] = 0
     assert atoms_pbc.pbc.all(), "Expected full PBC from CRYST1 record"
-    calc_pbc = TMDNETCalculator(
+    calc_pbc = TensorNetCalculator(
         model_file_path, device=device, coulomb_cutoff=coulomb_cutoff
     )
     atoms_pbc.calc = calc_pbc

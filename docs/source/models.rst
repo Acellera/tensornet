@@ -10,7 +10,7 @@ Neural Network Potentials
    Schematic representation of the TensorNet model.
 
 
-In TensorNet a model, abstracted by the :py:mod:`tensornet.models.model.TorchMD_Net` class, is composed of three main components:
+In TensorNet a model, abstracted by the :py:mod:`tensornet.models.model.TensorNetModel` class, is composed of three main components:
 
 1. **A representation model** that takes atomic numbers and positions (and optionally other per-sample or per-atom properties that the particular model might make use of) as input and outputs a series of per-atom features. The representation model is responsible for encoding the local environment of each atom.
 
@@ -20,17 +20,17 @@ In TensorNet a model, abstracted by the :py:mod:`tensornet.models.model.TorchMD_
 
 The resulting model can also be used to compute the negative gradient of the output with respect to the input positions (i.e. forces) via backpropagation with `autograd <https://pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html>`_. This is done by setting the :code:`derivative` flag to :code:`True` when creating the model.
 
-.. hint:: Given the large amount of configuration options available, one typically does not instantiate :py:mod:`tensornet.models.model.TorchMD_Net` directly, but uses the :py:mod:`tensornet.models.model.create_model` function.
+.. hint:: Given the large amount of configuration options available, one typically does not instantiate :py:mod:`tensornet.models.model.TensorNetModel` directly, but uses the :py:mod:`tensornet.models.model.create_model` function.
 
-.. hint:: It is possible to use the :py:mod:`tensornet.models.model.TorchMD_Net` class directly instead of using the :py:mod:`tensornet.models.model.create_model` function. This can be useful if, for instance, you want to make use of the default parameters of the representation model and output model.
+.. hint:: It is possible to use the :py:mod:`tensornet.models.model.TensorNetModel` class directly instead of using the :py:mod:`tensornet.models.model.create_model` function. This can be useful if, for instance, you want to make use of the default parameters of the representation model and output model.
 	  
 	  .. code:: python
 
-	     from tensornet.models.model import TorchMD_Net
+	     from tensornet.models.model import TensorNetModel
 	     from tensornet.models.tensornet import TensorNet
 	     from tensornet.models.output_modules import Scalar
 
-	     model = TorchMD_Net(
+	     model = TensorNetModel(
 	     representation_model=TensorNet(),
 	     output_model=Scalar(hidden_channels=32),
 	     )
@@ -44,10 +44,10 @@ The typical workflow to obtain a neural network potential in TensorNet starts wi
 Custom training loops
 ~~~~~~~~~~~~~~~~~~~~~
 
-If you want to use a custom training loop, you can use the :py:mod:`tensornet.models.model.TorchMD_Net` class directly. This class is a wrapper around the representation model, output model and priors that takes care of putting the pieces together.
+If you want to use a custom training loop, you can use the :py:mod:`tensornet.models.model.TensorNetModel` class directly. This class is a wrapper around the representation model, output model and priors that takes care of putting the pieces together.
 In order to do this you need to follow these steps:
 
-1. Create a new instance of :py:mod:`tensornet.models.model.TorchMD_Net` with the representation model, output model and priors you want to use. We provide the :py:mod:`tensornet.models.model.create_model` function to help you with this. Check :ref:`tensornet-train` for a list and description of the parameters.
+1. Create a new instance of :py:mod:`tensornet.models.model.TensorNetModel` with the representation model, output model and priors you want to use. We provide the :py:mod:`tensornet.models.model.create_model` function to help you with this. Check :ref:`tensornet-train` for a list and description of the parameters.
 
 2. Use one of the available :ref:`Datasets` to prepare your data, or create a custom one. You may then use a `pytorch DataLoader <https://pytorch.org/tutorials/beginner/basics/data_tutorial.html#preparing-your-data-for-training-with-dataloaders>`_ to iterate over the data.
 
@@ -183,7 +183,7 @@ It is possible to use the Neural Network Potentials in TensorNet as force fields
 OpenMM
 ~~~~~~
 
-The `OpenMM-Torch <https:\\github.com\openmm\openmm-torch>`_ plugin can be used to load :ref:`pretrained-models` as force fields in `OpenMM <https:\\github.com\openmm\openmm>`_. In order to do that one needs a translation layer between :py:mod:`TorchMD_Net <tensornet.models.model.TorchMD_Net>` and `TorchForce <https://github.com/openmm/openmm-torch?tab=readme-ov-file#exporting-a-pytorch-model-for-use-in-openmm>`_. This wrapper needs to take into account the different parameters and units (depending on the :ref:`Dataset <Datasets>` used to train the model) in both.
+The `OpenMM-Torch <https:\\github.com\openmm\openmm-torch>`_ plugin can be used to load :ref:`pretrained-models` as force fields in `OpenMM <https:\\github.com\openmm\openmm>`_. In order to do that one needs a translation layer between :py:mod:`TensorNetModel <tensornet.models.model.TensorNetModel>` and `TorchForce <https://github.com/openmm/openmm-torch?tab=readme-ov-file#exporting-a-pytorch-model-for-use-in-openmm>`_. This wrapper needs to take into account the different parameters and units (depending on the :ref:`Dataset <Datasets>` used to train the model) in both.
 
 We provide here a minimal example of the wrapper class, but a complete example is provided under the `examples` folder.
 
@@ -265,7 +265,7 @@ Available Models
 
 TensorNet offers representation models that output a series of per-atom features. Typically one wants to couple this with an :py:mod:`output model <tensornet.models.output_modules>` and perhaps a :py:mod:`prior <tensornet.priors>` to get a single per-batch label (i.e. total energy) and optionally its derivative with respect to the positions (i.e. forces).
 
-The :py:mod:`TorchMD_Net <tensornet.models.model.TorchMD_Net>` model takes care of putting the pieces together.
+The :py:mod:`TensorNetModel <tensornet.models.model.TensorNetModel>` model takes care of putting the pieces together.
 
 
 TensorNet

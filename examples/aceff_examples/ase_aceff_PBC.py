@@ -4,7 +4,7 @@ import time
 import sys
 import ase
 from ase.io import read
-from tensornet.calculators import TMDNETCalculator
+from tensornet.calculators import TensorNetCalculator
 
 # The AceFFs models are available from HuggingFace under an Apache2.0 license
 from huggingface_hub import hf_hub_download
@@ -15,7 +15,7 @@ model_file_path = hf_hub_download(
 
 # We create the ASE calculator by supplying the path to the model and specifying the device and dtype
 # we provided a cutoff for the coulomb term so we can use PBCs
-calc = TMDNETCalculator(
+calc = TensorNetCalculator(
     model_file_path,
     device="cuda",
     coulomb_cutoff=10.0,

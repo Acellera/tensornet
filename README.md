@@ -76,10 +76,10 @@ model = load_model(model_file_path, derivative=True)
 
 ```python
 from huggingface_hub import hf_hub_download
-from tensornet.calculators import TMDNETCalculator
+from tensornet.calculators import TensorNetCalculator
 
 model_file_path = hf_hub_download(repo_id="Acellera/AceFF-1.1", filename="aceff_v1.1.ckpt")
-calc = TMDNETCalculator(model_file_path, device="cuda")
+calc = TensorNetCalculator(model_file_path, device="cuda")
 ```
 
 #### `compatibility_load` flag
@@ -96,7 +96,7 @@ All currently released AceFF checkpoints (1.0, 1.1, 2.0) are old-format and are 
 
 If you need to override the automatic detection you can pass `compatibility_load=True` (force
 remap) or `compatibility_load=False` (suppress remap) explicitly to either `load_model` or
-`TMDNETCalculator`.
+`TensorNetCalculator`.
 
 
 To load your own trained models see [here](https://github.com/Acellera/tensornet/tree/main/examples#loading-checkpoints) for instructions on how to load pretrained models.

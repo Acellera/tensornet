@@ -4,7 +4,7 @@ import time
 import sys
 import ase
 from ase.io import read
-from tensornet.calculators import TMDNETCalculator
+from tensornet.calculators import TensorNetCalculator
 
 # The AceFFs models are available from HuggingFace under an Apache2.0 license
 from huggingface_hub import hf_hub_download
@@ -15,7 +15,7 @@ model_file_path = hf_hub_download(
 
 
 # We create the ASE calculator by supplying the path to the model and specifying the device and dtype
-calc = TMDNETCalculator(model_file_path, device="cuda", max_num_neighbors=24)
+calc = TensorNetCalculator(model_file_path, device="cuda", max_num_neighbors=24)
 atoms = read("caffeine.pdb")
 print(atoms)
 
@@ -72,7 +72,7 @@ print(f"Completed MD in {t2 - t1:.1f} s ({(t2 - t1)*1000 / nsteps:.3f} ms/step)"
 
 
 # Now we can do the same but enabling torch.compile for increased speed
-calc = TMDNETCalculator(model_file_path, device="cuda", compile=True)
+calc = TensorNetCalculator(model_file_path, device="cuda", compile=True)
 
 atoms.calc = calc
 

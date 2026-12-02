@@ -30,7 +30,7 @@ def create_model(args, prior_model=None, mean=None, std=None):
         std (torch.Tensor, optional): Standard deviation of the training data. Defaults to None.
 
     Returns:
-        nn.Module: An instance of the TorchMD_Net model.
+        nn.Module: An instance of the TensorNetModel model.
     """
     dtype = dtype_mapping[args["precision"]]
     if "box_vecs" not in args:
@@ -113,7 +113,7 @@ def create_model(args, prior_model=None, mean=None, std=None):
     )
 
     # combine representation and output network
-    model = TorchMD_Net(
+    model = TensorNetModel(
         representation_model,
         output_model,
         prior_model=prior_model,
@@ -173,7 +173,7 @@ def load_model(filepath, args=None, device="cpu", return_std=False, **kwargs):
     Args:
         filepath (str or list): Can be any of the following:
 
-            - Path to a checkpoint file. In this case, a :py:mod:`TorchMD_Net` model is returned.
+            - Path to a checkpoint file. In this case, a :py:mod:`TensorNetModel` model is returned.
             - Path to a zip file containing multiple checkpoint files. In this case, an :py:mod:`Ensemble` model is returned.
             - List of paths to checkpoint files. In this case, an :py:mod:`Ensemble` model is returned.
 
@@ -183,7 +183,7 @@ def load_model(filepath, args=None, device="cpu", return_std=False, **kwargs):
         **kwargs: Extra keyword arguments for the model.
 
     Returns:
-        nn.Module: An instance of the TorchMD_Net model or an Ensemble model.
+        nn.Module: An instance of the TensorNetModel model or an Ensemble model.
     """
     isEnsemble = isinstance(filepath, (list, tuple)) or filepath.endswith(".zip")
     if isEnsemble:
@@ -404,10 +404,10 @@ def create_prior_models(args, dataset=None):
     return prior_models
 
 
-class TorchMD_Net(nn.Module):
+class TensorNetModel(nn.Module):
     """The main TensorNet model.
 
-    The TorchMD_Net class combines a given representation model (such as TensorNet),
+    The TensorNetModel class combines a given representation model (such as TensorNet),
     an output model (such as the scalar output module), and a prior model (such as the atomref prior).
     It produces a Module that takes as input a series of atom features and outputs a scalar value
     (i.e., energy for each batch/molecule). If `derivative` is True, it also outputs the negative of
@@ -447,7 +447,7 @@ class TorchMD_Net(nn.Module):
         derivative=False,
         dtype=torch.float32,
     ):
-        super(TorchMD_Net, self).__init__()
+        super(TensorNetModel, self).__init__()
         self.representation_model = representation_model.to(dtype=dtype)
         self.output_model = output_model.to(dtype=dtype)
 
@@ -600,13 +600,13 @@ class Ensemble(torch.nn.ModuleList):
        This module behaves like a single TensorNet model, but its forward method returns the average and standard deviation of the predictions over all models it was initialized with.
 
     Args:
-        modules (List[nn.Module]): List of :py:mod:`TorchMD_Net` models to average predictions over.
+        modules (List[nn.Module]): List of :py:mod:`TensorNetModel` models to average predictions over.
         return_std (bool, optional): Whether to return the standard deviation of the predictions. Defaults to False. If set to True, the model returns 4 arguments (mean_y, mean_neg_dy, std_y, std_neg_dy) instead of 2 (mean_y, mean_neg_dy).
     """
 
     def __init__(self, modules: List[nn.Module], return_std: bool = False):
         for module in modules:
-            assert isinstance(module, TorchMD_Net)
+            assert isinstance(module, TensorNetModel)
         super().__init__(modules)
         self.return_std = return_std
 
@@ -616,7 +616,7 @@ class Ensemble(torch.nn.ModuleList):
         **kwargs,
     ):
         """Average predictions over all models in the ensemble.
-        The arguments to this function are simply relayed to the forward method of each :py:mod:`TorchMD_Net` model in the ensemble.
+        The arguments to this function are simply relayed to the forward method of each :py:mod:`TensorNetModel` model in the ensemble.
         Args:
             *args: Positional arguments to forward to the models.
             **kwargs: Keyword arguments to forward to the models.
@@ -641,3 +641,7 @@ class Ensemble(torch.nn.ModuleList):
             return y_mean, neg_dy_mean, y_std, neg_dy_std
         else:
             return y_mean, neg_dy_mean
+
+
+# Old name, kept so existing code keeps working.
+TorchMD_Net = TensorNetModel

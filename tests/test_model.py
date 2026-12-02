@@ -385,3 +385,11 @@ def test_ensemble():
     assert neg_dy_std.shape == deriv.shape
     assert (y_std == 0).all()
     assert (neg_dy_std == 0).all()
+
+
+def test_old_class_names():
+    from tensornet.models.model import TensorNetModel, TorchMD_Net
+    from tensornet.calculators import TensorNetCalculator, TMDNETCalculator
+
+    assert TorchMD_Net is TensorNetModel
+    assert TMDNETCalculator is TensorNetCalculator

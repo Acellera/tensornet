@@ -416,7 +416,7 @@ class TensorNet2(nn.Module):
         edge_vec = edge_vec / edge_weight.masked_fill(mask, 1).unsqueeze(1)
 
         # in-model short-range repulsion on the main neighbour list (reuses edge_index/edge_weight
-        # already computed above); consumed by TorchMD_Net.forward() via
+        # already computed above); consumed by TensorNetModel.forward() via
         # hasattr(representation_model, "extra_energy"). No-op (None) by default.
         if self.repulsion is not None:
             e_rep = self.repulsion(zp, edge_index, edge_weight)  # [zp.shape[0]]
