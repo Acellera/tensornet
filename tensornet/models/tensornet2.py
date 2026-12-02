@@ -420,7 +420,9 @@ class TensorNet2(nn.Module):
         # hasattr(representation_model, "extra_energy"). No-op (None) by default.
         if self.repulsion is not None:
             e_rep = self.repulsion(zp, edge_index, edge_weight)  # [zp.shape[0]]
-            self.extra_energy = e_rep[: batch.shape[0]].unsqueeze(-1)  # real atoms only, [nr, 1]
+            self.extra_energy = e_rep[: batch.shape[0]].unsqueeze(
+                -1
+            )  # real atoms only, [nr, 1]
         else:
             self.extra_energy = None
 
