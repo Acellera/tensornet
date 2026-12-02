@@ -17,7 +17,7 @@ In TensorNet a model, abstracted by the :py:mod:`tensornet.models.model.TensorNe
 
 2. **An output model** that takes the per-atom features and outputs a single per-batch label (i.e. total energy).
    
-3. Optionally, :ref:`priors <Priors>` can be used to add additional constraints to the output model. For instance, a prior can be used to add a reference energy to the output of the model, or add a :ref:`Coulomb potential <:py:mod:tensornet.priors.Coulomb>` to the output of the model.
+3. Optionally, :ref:`priors <priors>` can be used to add additional constraints to the output model. For instance, a prior can be used to add a reference energy to the output of the model, or add a :py:class:`Coulomb potential <tensornet.priors.Coulomb>` to the output of the model.
 
 The resulting model can also be used to compute the negative gradient of the output with respect to the input positions (i.e. forces) via backpropagation with `autograd <https://pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html>`_. This is done by setting the :code:`derivative` flag to :code:`True` when creating the model.
 
@@ -67,15 +67,14 @@ This is a minimal example of a custom training loop:
   args = yaml.load(open("TensorNet-rMD17.yaml"), Loader=yaml.FullLoader)
   model = create_model(args, prior_model=None)
   dataset = MD17(root="~/data", molecules="revised_aspirin")
-  if torch.cuda.is_available():
-      model = model.to("cuda")
-      dataset = dataset.to("cuda")
+  device = "cuda" if torch.cuda.is_available() else "cpu"
+  model = model.to(device)
   dataloader = DataLoader(dataset, batch_size=32, shuffle=True)
   optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
   criterion = torch.nn.MSELoss()
   for epoch in range(10):
       for batch in dataloader:
-          args = batch.to_dict()
+          args = batch.to(device).to_dict()
           optimizer.zero_grad()
           y, neg_dy = model(args["z"], args["pos"], args["batch"])
           # A simple loss function that uses the energy and forces to train the model
@@ -83,8 +82,9 @@ This is a minimal example of a custom training loop:
           loss.backward()
           optimizer.step()
   
-   
+
 .. _delta-learning:
+
 Training on relative energies
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -104,7 +104,7 @@ First we train a model with the :code:`remove_ref_energy` option turned on:
 
 .. code:: shell
 
-	  tensornet-train --config /path/to/config.yaml --remove_ref_energy
+	  tensornet-train --conf /path/to/config.yaml --remove-ref-energy
 
 Then we load the model for inference:
 
@@ -162,7 +162,7 @@ It is possible to create an ensemble of models by loading multiple checkpoints a
    from tensornet.models.model import load_model
    checkpoints = ["/path/to/checkpoint/my_checkpoint1.ckpt", "/path/to/checkpoint/my_checkpoint2.ckpt"]
    model_ensemble = load_model(checkpoints, return_std=True)
-   y_ensemble, neg_dy_ensemble, y_std, neg_dy_std = ensemble_model(z, pos, batch)
+   y_ensemble, neg_dy_ensemble, y_std, neg_dy_std = model_ensemble(z, pos, batch)
 
 
 .. note:: :py:mod:`tensornet.models.model.load_model` will return an instance of :py:mod:`tensornet.models.model.Ensemble` if a list of checkpoints is passed. The :code:`return_std` option can be used to return the standard deviation of the predictions.
@@ -184,7 +184,7 @@ It is possible to use the Neural Network Potentials in TensorNet as force fields
 OpenMM
 ~~~~~~
 
-The `OpenMM-Torch <https:\\github.com\openmm\openmm-torch>`_ plugin can be used to load :ref:`pretrained-models` as force fields in `OpenMM <https:\\github.com\openmm\openmm>`_. In order to do that one needs a translation layer between :py:mod:`TensorNetModel <tensornet.models.model.TensorNetModel>` and `TorchForce <https://github.com/openmm/openmm-torch?tab=readme-ov-file#exporting-a-pytorch-model-for-use-in-openmm>`_. This wrapper needs to take into account the different parameters and units (depending on the :ref:`Dataset <Datasets>` used to train the model) in both.
+The `OpenMM-Torch <https://github.com/openmm/openmm-torch>`_ plugin can be used to load :ref:`pretrained-models` as force fields in `OpenMM <https://github.com/openmm/openmm>`_. In order to do that one needs a translation layer between :py:mod:`TensorNetModel <tensornet.models.model.TensorNetModel>` and `TorchForce <https://github.com/openmm/openmm-torch?tab=readme-ov-file#exporting-a-pytorch-model-for-use-in-openmm>`_. This wrapper needs to take into account the different parameters and units (depending on the :ref:`Dataset <Datasets>` used to train the model) in both.
 
 We provide here a minimal example of the wrapper class, but a complete example is provided under the `examples` folder.
 
@@ -225,13 +225,13 @@ We provide here a minimal example of the wrapper class, but a complete example i
 
 .. warning:: The conversion factors are specific to the dataset used to train the model. Check the documentation of the dataset you are using to see if this is the case.
 
-.. note:: See the `OpenMM-Torch <https:\\github.com\openmm\openmm-torch>`_ documentation for more information on additional functionality (such as periodic boundary conditions or CUDA graph support).
+.. note:: See the `OpenMM-Torch <https://github.com/openmm/openmm-torch>`_ documentation for more information on additional functionality (such as periodic boundary conditions or CUDA graph support).
 
 
 TorchMD
 ~~~~~~~
 
-Integration with `TorchMD <https:\\github.com\torchmd\torchmd>`_ is carried out via :py:mod:`tensornet.calculators.External`. Refer to its documentation for more information on additional functionality.
+Integration with `TorchMD <https://github.com/torchmd/torchmd>`_ is carried out via :py:mod:`tensornet.calculators.External`. Refer to its documentation for more information on additional functionality.
 
 .. code:: python
 
@@ -240,7 +240,7 @@ Integration with `TorchMD <https:\\github.com\torchmd\torchmd>`_ is carried out 
 	from tensornet.calculators import External
 	# Load the model
 	embeddings = torch.tensor([1, 6, 7, 8, 9])
-	model = External("/path/to/checkpoint/my_checkpoint.ckpt, embeddings)
+	model = External("/path/to/checkpoint/my_checkpoint.ckpt", embeddings)
 	# Use the calculator in a TorchMD simulation
 	from torchmd.forces import Forces
 	parameters = # Your TorchMD parameters here

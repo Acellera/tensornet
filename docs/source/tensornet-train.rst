@@ -13,9 +13,9 @@ The tensornet-train utility can be configured via a `yaml <https://en.wikipedia.
 .. code:: yaml
 
    activation: silu
-   aggr: add
    atom_filter: -1
    batch_size: 16
+   box_vecs: null
    coord_files: null
    cutoff_lower: 0.0
    cutoff_upper: 5.0
@@ -53,15 +53,19 @@ The tensornet-train utility can be configured via a `yaml <https://en.wikipedia.
    num_rbf: 64
    num_workers: 6
    output_model: Scalar
+   output_mlp_num_layers: 0
    precision: 32
    prior_model: Atomref
+   q_dim: 16
    rbf_type: expnorm
    redirect: false
    reduce_op: add
+   remove_ref_energy: false
    save_interval: 10
    seed: 1
    splits: null
    standardize: false
+   static_shapes: false
    test_interval: 20
    test_size: null
    train_size: 110000
@@ -71,7 +75,7 @@ The tensornet-train utility can be configured via a `yaml <https://en.wikipedia.
    charge: false
    spin: false
    
-.. note:: There are several example files in the `examples/` folder.
+.. note:: This is not the full list of options; see :ref:`the command line interface <cli>` below. There are several example files in the `examples/` folder.
 
 You can use a yaml configuration file with the `tensornet-train` utility with:
 
@@ -84,6 +88,8 @@ You can use a yaml configuration file with the `tensornet-train` utility with:
 .. note::
 
    The utility will save all the provided parameters as a file called `input.yaml` along with the generated checkpoints.
+
+.. _cli:
 
 Command line interface
 ~~~~~~~~~~~~~~~~~~~~~~

@@ -169,7 +169,8 @@ def load_ensemble(filepath, args=None, device="cpu", return_std=False, **kwargs)
 def load_model(filepath, args=None, device="cpu", return_std=False, **kwargs):
     """Load a model from a checkpoint file.
 
-       If a list of paths or a path to a zip file is given, an :py:mod:`Ensemble` model is returned.
+    If a list of paths or a path to a zip file is given, an :py:mod:`Ensemble` model is returned.
+
     Args:
         filepath (str or list): Can be any of the following:
 

@@ -104,7 +104,7 @@ See `here <https://github.com/Acellera/tensornet/tree/main/examples#loading-chec
 Custom Prior Models
 ===================
 
-In addition to implementing a custom dataset class, it is also possible to add a custom prior model to the model. This can be done by implementing a new prior model class in :py:mod:`tensornet.priors` and adding the argument ``--prior-model <PriorModelName>``. As an example, have a look at :py:mod:`tensornet.priors.Atomref`.
+See :ref:`priors` for how to use the available priors and how to write a new one.
 
 Periodic Boundary Conditions
 ============================

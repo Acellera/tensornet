@@ -1,3 +1,5 @@
+.. _datasets:
+
 Datasets
 ========
 .. toctree::
@@ -14,7 +16,7 @@ Via a configuration file
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
 You can make use of any of the available datasets via the :ref:`configuration file <configuration-file>` if you are using the :ref:`tensornet-train utility <tensornet-train>`.
-Take a look at one of the example configuration files. As an example lets set up the :py:mod:`QM9` dataset, which allows for an additional argument `labels` specifying the subset to be provided. The part of the yaml configuration file for the dataset would look like this:
+Take a look at one of the example configuration files. As an example lets set up the :py:mod:`QM9` dataset, which allows for an additional argument ``label`` specifying the subset to be provided. The part of the yaml configuration file for the dataset would look like this:
 
 .. code:: yaml
 
@@ -33,7 +35,7 @@ TensorNet datasets are inherited from `torch Geometric datasets <https://pytorch
 
    from tensornet.datasets import QM9
    from tensornet.data import DataModule
-   dataset = QM9(root='data', labels='energy_U0')
+   dataset = QM9(root='data', label='energy_U0')
    
    print(dataset[0])
    print(len(dataset))
@@ -162,6 +164,7 @@ Available Datasets
       :start-line: 5
 
 .. _base datasets:
+
 Base Datasets
 -------------
 The following datasets are used as a base for other datasets.
