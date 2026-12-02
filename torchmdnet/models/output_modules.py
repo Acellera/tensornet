@@ -7,7 +7,6 @@ from typing import Optional
 import torch
 from torch import nn
 from torchmdnet.models.utils import (
-    GatedEquivariantBlock,
     scatter,
     MLP,
     OptimizedDistance,
@@ -117,52 +116,6 @@ class Scalar(OutputModel):
         return self.output_network(x)
 
 
-class EquivariantScalar(OutputModel):
-    def __init__(
-        self,
-        hidden_channels,
-        activation="silu",
-        allow_prior_model=True,
-        reduce_op="sum",
-        dtype=torch.float,
-        static_shapes=False,
-        **kwargs,
-    ):
-        super(EquivariantScalar, self).__init__(
-            allow_prior_model=allow_prior_model,
-            reduce_op=reduce_op,
-            static_shapes=static_shapes,
-        )
-        if kwargs.get("num_layers", 0) > 0:
-            warn("num_layers is not used in EquivariantScalar")
-        self.output_network = nn.ModuleList(
-            [
-                GatedEquivariantBlock(
-                    hidden_channels,
-                    hidden_channels // 2,
-                    activation=activation,
-                    scalar_activation=True,
-                    dtype=dtype,
-                ),
-                GatedEquivariantBlock(
-                    hidden_channels // 2, 1, activation=activation, dtype=dtype
-                ),
-            ]
-        )
-
-        self.reset_parameters()
-
-    def reset_parameters(self):
-        for layer in self.output_network:
-            layer.reset_parameters()
-
-    def pre_reduce(self, x, v, z, pos, batch, box: Optional[torch.Tensor] = None):
-        for layer in self.output_network:
-            x, v = layer(x, v)
-        # include v in output to make sure all parameters have a gradient
-        return x + v.sum() * 0
-
-
 class DipoleMoment(Scalar):
     def __init__(
         self,
@@ -201,42 +154,6 @@ class DipoleMoment(Scalar):
         c = scatter(mass * pos, batch, dim=0) / scatter(mass, batch, dim=0)
         x = x * (pos - c[batch])
         return x
-
-    def post_reduce(self, x):
-        return torch.norm(x, dim=-1, keepdim=True)
-
-
-class EquivariantDipoleMoment(EquivariantScalar):
-    def __init__(
-        self,
-        hidden_channels,
-        activation="silu",
-        reduce_op="sum",
-        dtype=torch.float,
-        static_shapes=False,
-        **kwargs,
-    ):
-        super(EquivariantDipoleMoment, self).__init__(
-            hidden_channels,
-            activation,
-            allow_prior_model=False,
-            reduce_op=reduce_op,
-            dtype=dtype,
-            static_shapes=static_shapes,
-            **kwargs,
-        )
-        atomic_mass = torch.from_numpy(atomic_masses).to(dtype)
-        self.register_buffer("atomic_mass", atomic_mass)
-
-    def pre_reduce(self, x, v, z, pos, batch, box: Optional[torch.Tensor] = None):
-        for layer in self.output_network:
-            x, v = layer(x, v)
-
-        # Get center of mass.
-        mass = self.atomic_mass[z].view(-1, 1)
-        c = scatter(mass * pos, batch, dim=0) / scatter(mass, batch, dim=0)
-        x = x * (pos - c[batch])
-        return x + v.squeeze()
 
     def post_reduce(self, x):
         return torch.norm(x, dim=-1, keepdim=True)
@@ -288,36 +205,6 @@ class ElectronicSpatialExtent(OutputModel):
 
         x = torch.norm(pos - c[batch], dim=1, keepdim=True) ** 2 * x
         return x
-
-
-class EquivariantElectronicSpatialExtent(ElectronicSpatialExtent):
-    pass
-
-
-class EquivariantVectorOutput(EquivariantScalar):
-    def __init__(
-        self,
-        hidden_channels,
-        activation="silu",
-        reduce_op="sum",
-        dtype=torch.float,
-        static_shapes=False,
-        **kwargs,
-    ):
-        super(EquivariantVectorOutput, self).__init__(
-            hidden_channels,
-            activation,
-            allow_prior_model=False,
-            reduce_op="sum",
-            dtype=dtype,
-            static_shapes=static_shapes,
-            **kwargs,
-        )
-
-    def pre_reduce(self, x, v, z, pos, batch, box: Optional[torch.Tensor] = None):
-        for layer in self.output_network:
-            x, v = layer(x, v)
-        return v.squeeze()
 
 
 def _exp_cutoff(d, rc: float):
