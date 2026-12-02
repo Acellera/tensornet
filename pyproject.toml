@@ -34,9 +34,6 @@ torchmd-train = "torchmdnet.scripts.train:main"
 [tool.setuptools.packages.find]
 include = ["torchmdnet*"]
 
-[tool.setuptools.exclude-package-data]
-"*" = ["*.c", "*.cpp", "*.h", "*.cuh", "*.cu", ".gitignore"]
-
 [build-system]
 requires = ["setuptools>=78", "setuptools-scm>=8"]
 build-backend = "setuptools.build_meta"
