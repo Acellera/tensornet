@@ -1,119 +1,107 @@
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
-[![CI](https://github.com/Acellera/tensornet/actions/workflows/workflow.yml/badge.svg)](https://github.com/Acellera/tensornet/actions/workflows/workflow.yml)
-[![Documentation Status](https://readthedocs.org/projects/torchmd-net/badge/?version=latest)](https://torchmd-net.readthedocs.io/en/latest/?badge=latest)  
+<h1 align="center">TensorNet</h1>
 
-# TensorNet
+<p align="center">
+  <b>Neural network potentials for molecular simulations</b>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Acellera/tensornet/actions/workflows/workflow.yml"><img src="https://github.com/Acellera/tensornet/actions/workflows/workflow.yml/badge.svg" alt="CI/CD"></a>
+  <a href="https://torchmd-net.readthedocs.io/en/latest/?badge=latest"><img src="https://readthedocs.org/projects/torchmd-net/badge/?version=latest" alt="Documentation"></a>
+  <a href="https://huggingface.co/Acellera"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20models-AceFF-yellow.svg" alt="Pretrained models on Hugging Face"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-blue.svg" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey.svg" alt="Platforms: Linux, macOS and Windows">
+</p>
 
 TensorNet provides state-of-the-art neural network potentials (NNPs) based on the [TensorNet](https://arxiv.org/abs/2306.06482) and [TensorNet2](https://arxiv.org/abs/2601.00581) architectures, and a mechanism to train them. It is integrated with GPU-accelerated molecular dynamics codes like [ACEMD](https://www.acellera.com/products/molecular-dynamics-software-gpu-acemd/), [OpenMM](https://www.openmm.org) and [TorchMD](https://github.com/torchmd/torchmd), and exposes its NNPs as [PyTorch](https://pytorch.org) modules.
 
 TensorNet is based on [TorchMD-Net](https://github.com/torchmd/torchmd-net).
 
+## Installation
 
-## Documentation
-
-Documentation is available at https://torchmd-net.readthedocs.io  
-
-## Available architectures
-
-- [TensorNet](https://arxiv.org/abs/2306.06482)
-- [TensorNet2](https://arxiv.org/abs/2601.00581)
-
-
-## Installation  
-TorchMD-Net is available as a pip package as well as in [conda-forge](https://conda-forge.org/)
-
-As TorchMD-Net depends on PyTorch we need to add an additional index URL to the installation command as per [pytorch](https://pytorch.org/get-started/locally/)
+TensorNet is not yet published on PyPI or conda-forge. Install it from source:
 
 ```sh
-# The following will install TorchMD-Net with PyTorch CUDA 12.6 version
-ACCELERATOR=cu126 pip install torchmd-net --extra-index-url https://download.pytorch.org/whl/${ACCELERATOR}
+git clone https://github.com/Acellera/tensornet.git
+cd tensornet
+pip install -e .
 ```
-where `ACCELERATOR` can be replaced with any of the available options in the above pytorch instructions
-(i.e. `cu118`, `cu126`, `cu128`, `cu130`, `cpu`) depending on which version of pytorch should be installed.
-Keep in mind tha the `cpu` versions are orders of magnitude slower than CUDA builds and should only be used 
-for testing and not actual evaluation.
 
-Alternatively it can be installed with conda or mamba with one of the following commands.
-We recommend using [Miniforge](https://github.com/conda-forge/miniforge/) instead of anaconda.
+As TensorNet depends on PyTorch, you may need to point pip to the PyTorch index that matches your CUDA version, as described in the [PyTorch instructions](https://pytorch.org/get-started/locally/). For example, for CUDA 12.6:
 
-```shell
-# The following will install TorchMD-Net with PyTorch CUDA 12.6 version
-CUDA=12.6 mamba install torchmd-net cuda-version=${CUDA} -c conda-forge
+```sh
+pip install -e . --extra-index-url https://download.pytorch.org/whl/cu126
 ```
-Again here CUDA can be replaced with any version supported by the current pytorch version.
 
-### Install from source  
+Other options are `cu118`, `cu128`, `cu130` and `cpu`. Keep in mind that the `cpu` versions are orders of magnitude slower than CUDA builds and should only be used for testing.
 
-TensorNet is installed using pip with `pip install -e .` to create an editable install.  
+## Pretrained models (AceFF)
 
-## Usage
-Specifying training arguments can either be done via a configuration yaml file or through command line arguments directly. Several examples of architectural and training specifications for some models and datasets can be found in [examples/](https://github.com/Acellera/tensornet/tree/main/examples). Note that if a parameter is present both in the yaml file and the command line, the command line version takes precedence.
-GPUs can be selected by setting the `CUDA_VISIBLE_DEVICES` environment variable. Otherwise, the argument `--ngpus` can be used to select the number of GPUs to train on (-1, the default, uses all available GPUs or the ones specified in `CUDA_VISIBLE_DEVICES`). Keep in mind that the [GPU ID reported by nvidia-smi might not be the same as the one `CUDA_VISIBLE_DEVICES` uses](https://stackoverflow.com/questions/26123252/inconsistency-of-ids-between-nvidia-smi-l-and-cudevicegetname).  
-For example, to train TensorNet on the QM9 dataset with the architectural and training hyperparameters in `examples/TensorNet-QM9.yaml`, one can run:
-```shell
-mkdir output
-CUDA_VISIBLE_DEVICES=0 tensornet-train --conf tensornet/examples/TensorNet-QM9.yaml --log-dir output/
-``` 
-Run `tensornet-train --help` to see all available options and their descriptions.
+Acellera publishes pretrained models, the [AceFF family](https://huggingface.co/Acellera), on Hugging Face. AceFF-2 models use TensorNet2 and AceFF-1 models use TensorNet.
 
-## Inference with Pretrained models
+| Model | Checkpoint | Notes | License |
+|-------|------------|-------|---------|
+| [AceFF-2.0](https://huggingface.co/Acellera/AceFF-2.0) | `aceff_v2.0.ckpt` | Small drug-like molecules, charged molecules supported | Apache 2.0 |
+| [AceFF-2-OMOL](https://huggingface.co/Acellera/AceFF-2-OMOL) | `aceff_v2_omol.ckpt` | Trained on the public OMol25 dataset, adds Na and K | CC BY-ND 4.0 |
+| [AceFF-1.1](https://huggingface.co/Acellera/AceFF-1.1), [AceFF-1.0](https://huggingface.co/Acellera/AceFF-1.0) | `aceff_v1.1.ckpt`, `aceff_v1.0.ckpt` | Previous generation (TensorNet) | see model card |
 
-### AceFF
-Trained [AceFF models](https://huggingface.co/collections/Acellera/aceff-machine-learning-potentials) can be loaded and used for inference.
-Please see [here](https://github.com/Acellera/tensornet/tree/main/examples/aceff_examples) for example scripts.
+Check each model card for the supported elements and intended use. The examples below need `huggingface_hub` (`pip install huggingface_hub`).
 
-#### Loading AceFF models with `load_model`
+### With `load_model`
 
 ```python
+import torch
 from huggingface_hub import hf_hub_download
 from tensornet.models.model import load_model
 
-model_file_path = hf_hub_download(repo_id="Acellera/AceFF-1.1", filename="aceff_v1.1.ckpt")
+model_file_path = hf_hub_download(repo_id="Acellera/AceFF-2.0", filename="aceff_v2.0.ckpt")
 model = load_model(model_file_path, derivative=True)
+
+z = torch.tensor([8, 1, 1])  # water
+pos = torch.tensor([[0.0, 0.0, 0.0], [0.757, 0.586, 0.0], [-0.757, 0.586, 0.0]])
+batch = torch.zeros(3, dtype=torch.long)
+q = torch.zeros(1)  # total charge of each molecule
+energy, forces = model(z, pos, batch, q=q)
 ```
 
-#### Loading AceFF models with the ASE calculator
+### With the ASE calculator
 
 ```python
+from ase.io import read
 from huggingface_hub import hf_hub_download
 from tensornet.calculators import TensorNetCalculator
 
-model_file_path = hf_hub_download(repo_id="Acellera/AceFF-1.1", filename="aceff_v1.1.ckpt")
-calc = TensorNetCalculator(model_file_path, device="cuda")
+model_file_path = hf_hub_download(repo_id="Acellera/AceFF-2.0", filename="aceff_v2.0.ckpt")
+atoms = read("caffeine.pdb")
+atoms.calc = TensorNetCalculator(model_file_path, device="cuda")
+atoms.info["charge"] = 0  # the total charge must be set
+energy = atoms.get_potential_energy()
+forces = atoms.get_forces()
 ```
 
-#### `compatibility_load` flag
+More examples, including periodic systems, batched minimization and MD, are in [examples/aceff_examples](https://github.com/Acellera/tensornet/tree/main/examples/aceff_examples).
 
-TensorNet and TensorNet2 checkpoints trained with older versions of the code used a different
-internal tensor layout (`[N, F, 3, 3]` instead of the current `[N, 3, 3, F]`).  When loading
-such a checkpoint, the affected weight matrices must be remapped before the state dict can be
-applied.
+### Older checkpoints (`compatibility_load`)
 
-**This is handled automatically.** Old-format checkpoints always contain a `check_errors`
-key in their saved hyper-parameters (a parameter that was removed in newer code); `load_model`
-detects this and applies the remapping transparently, emitting a `UserWarning` to let you know.
-All currently released AceFF checkpoints (1.0, 1.1, 2.0) are old-format and are handled this way.
+Checkpoints trained with older versions of the code used a different internal tensor layout (`[N, F, 3, 3]` instead of the current `[N, 3, 3, F]`). `load_model` detects these checkpoints (they contain a `check_errors` key in their saved hyper-parameters) and remaps the affected weights automatically, emitting a `UserWarning`. AceFF-1.0, AceFF-1.1 and AceFF-2.0 are old-format checkpoints and are handled this way; AceFF-2-OMOL already uses the new layout.
 
-If you need to override the automatic detection you can pass `compatibility_load=True` (force
-remap) or `compatibility_load=False` (suppress remap) explicitly to either `load_model` or
-`TensorNetCalculator`.
+To override the automatic detection, pass `compatibility_load=True` (force the remap) or `compatibility_load=False` (skip it) to `load_model` or `TensorNetCalculator`.
 
+To load models you trained yourself, see [here](https://github.com/Acellera/tensornet/tree/main/examples#loading-checkpoints).
 
-To load your own trained models see [here](https://github.com/Acellera/tensornet/tree/main/examples#loading-checkpoints) for instructions on how to load pretrained models.
+## Training
+Specifying training arguments can either be done via a configuration yaml file or through command line arguments directly. Several examples of architectural and training specifications for some models and datasets can be found in [examples/](https://github.com/Acellera/tensornet/tree/main/examples). Note that if a parameter is present both in the yaml file and the command line, the command line version takes precedence.
+GPUs can be selected by setting the `CUDA_VISIBLE_DEVICES` environment variable. Otherwise, the argument `--ngpus` can be used to select the number of GPUs to train on (-1, the default, uses all available GPUs or the ones specified in `CUDA_VISIBLE_DEVICES`). Keep in mind that the [GPU ID reported by nvidia-smi might not be the same as the one `CUDA_VISIBLE_DEVICES` uses](https://stackoverflow.com/questions/26123252/inconsistency-of-ids-between-nvidia-smi-l-and-cudevicegetname).  
+For example, to train TensorNet on the QM9 dataset with the architectural and training hyperparameters in `examples/TensorNet-QM9.yaml`, one can run from the root of the repository:
+```shell
+mkdir output
+CUDA_VISIBLE_DEVICES=0 tensornet-train --conf examples/TensorNet-QM9.yaml --log-dir output/
+``` 
+Run `tensornet-train --help` to see all available options and their descriptions.
 
-## Creating a new dataset
-If you want to train on custom data, first have a look at `tensornet.datasets.Custom`, which provides functionalities for 
-loading a NumPy dataset consisting of atom types and coordinates, as well as energies, forces or both as the labels.
-Alternatively, you can implement a custom class according to the torch-geometric way of implementing a dataset. That is, 
-derive the `Dataset` or `InMemoryDataset` class and implement the necessary functions (more info [here](https://pytorch-geometric.readthedocs.io/en/latest/notes/create_dataset.html#creating-your-own-datasets)). The dataset must return torch-geometric `Data` 
-objects, containing at least the keys `z` (atom types) and `pos` (atomic coordinates), as well as `y` (label), `neg_dy` (negative derivative of the label w.r.t atom coordinates) or both.
+To train on your own data, use the `Custom` or `HDF5` datasets, or write a new dataset class (see [DEVELOPER.md](DEVELOPER.md#creating-a-new-dataset)).
 
-### Custom prior models
-In addition to implementing a custom dataset class, it is also possible to add a custom prior model to the model. This can be
-done by implementing a new prior model class in `tensornet.priors` and adding the argument `--prior-model <PriorModelName>`.
-As an example, have a look at `tensornet.priors.Atomref`.
-
-## Multi-Node Training
+### Multi-node training
 
 In order to train models on multiple nodes some environment variables have to be set, which provide all necessary information to PyTorch Lightning. In the following we provide an example bash script to start training on two machines with two GPUs each. The script has to be started once on each node. Once `tensornet-train` is started on all nodes, a network connection between the nodes will be established using NCCL.
 
@@ -125,7 +113,7 @@ export MASTER_ADDR=hostname1
 export MASTER_PORT=12910
 
 mkdir -p output
-CUDA_VISIBLE_DEVICES=0,1 tensornet-train --conf tensornet/examples/TensorNet-QM9.yaml --num-nodes 2 --log-dir output/
+CUDA_VISIBLE_DEVICES=0,1 tensornet-train --conf examples/TensorNet-QM9.yaml --num-nodes 2 --log-dir output/
 ```
 
 - `NODE_RANK` : Integer indicating the node index. Must be `0` for the main node and incremented by one for each additional node.
@@ -133,11 +121,31 @@ CUDA_VISIBLE_DEVICES=0,1 tensornet-train --conf tensornet/examples/TensorNet-QM9
 - `MASTER_PORT` : A free network port for communication between nodes. PyTorch Lightning suggests port `12910` as a default.
 
 
-### Known Limitations
+#### Known limitations
 - Due to the way PyTorch Lightning calculates the number of required DDP processes, all nodes must use the same number of GPUs. Otherwise training will not start or crash.
 - We observe a 50x decrease in performance when mixing nodes with different GPU architectures (tested with RTX 2080 Ti and RTX 3090).
 - Some CUDA systems might hang during a multi-GPU parallel training. Try `export NCCL_P2P_DISABLE=1`, which disables direct peer to peer GPU communication.
 
+
+## Available architectures
+
+- [TensorNet](https://arxiv.org/abs/2306.06482), `model: tensornet` in a configuration file
+- [TensorNet2](https://arxiv.org/abs/2601.00581), `model: tensornet2` in a configuration file
+
+## Documentation
+
+Documentation is available at https://torchmd-net.readthedocs.io
+
+## Migrating from TorchMD-Net
+
+TensorNet started from [TorchMD-Net](https://github.com/torchmd/torchmd-net). If you are coming from it:
+
+- The package is imported as `tensornet` instead of `torchmdnet` (for example `from tensornet.models.model import load_model`).
+- The training command is `tensornet-train` instead of `torchmd-train`.
+- `TorchMD_Net` is now `TensorNetModel` and `TMDNETCalculator` is now `TensorNetCalculator`. The old names still work.
+- The Equivariant Transformer, Transformer and Graph Network models have been removed. Only `tensornet` and `tensornet2` are available.
+- Configuration files and checkpoints that contain options of the removed models (`aggr`, `neighbor_embedding`, `num_heads`, `attn_activation`, `distance_influence`, `vector_cutoff`, `check_errors`) still load. These options are ignored with a warning.
+- The checkpoint format has not changed, so existing TensorNet and TensorNet2 checkpoints load with `load_model` as before.
 
 ## Cite
 If you use TensorNet in your research, please cite the following papers:
@@ -167,71 +175,6 @@ url={https://openreview.net/forum?id=BEHlPdBZ2e}
 }
 ```
 
-## Developer guide
+## Contributing
 
-### Implementing a new architecture
-
-To implement a new architecture, you need to follow these steps:  
- **1.** Create a new class in `tensornet.models` that inherits from `torch.nn.Model`. Follow TensorNet (`tensornet.models.tensornet`) as a template. This is a minimum implementation of a model:  
-```python 
-class MyModule(nn.Module):
-  def __init__(self, parameter1, parameter2):
-	super(MyModule, self).__init__()
-	# Define your model here
-	self.layer1 = nn.Linear(10, 10)
-	...
-	# Initialize your model parameters here
-	self.reset_parameters()
-
-    def reset_parameters(self):
-      # Initialize your model parameters here
-	  nn.init.xavier_uniform_(self.layer1.weight)
-	...
-	
-  def forward(self,
-        z: Tensor, # Atomic numbers, shape (n_atoms, 1)
-        pos: Tensor, # Atomic positions, shape (n_atoms, 3)
-        batch: Tensor, # Batch vector, shape (n_atoms, 1). All atoms in the same molecule have the same value and are contiguous.
-        q: Optional[Tensor] = None, # Atomic charges, shape (n_atoms, 1)
-        s: Optional[Tensor] = None, # Atomic spins, shape (n_atoms, 1)
-    ) -> Tuple[Tensor, Tensor, Tensor, Tensor, Tensor]:
-	# Define your forward pass here
-	scalar_features = ...
-	vector_features = ...
-	# Return the scalar and vector features, as well as the atomic numbers, positions and batch vector
-	return scalar_features, vector_features, z, pos, batch
-```
- **2.** Add the model to the `__all__` list in `tensornet.models.__init__.py`. This will make the tests pick your model up.  
- **3.** Tell models.model.create_model how to initialize your module by adding a new entry, for instance:  
- ```python
-     elif args["model"] == "mymodule":
-        from tensornet.models.torchmd_mymodule import MyModule
-        representation_model = MyModule(
-            parameter1=args["parameter1"],
-            parameter2=args["parameter2"],
-            **shared_args, # Arguments typically shared by all models
-        )
- ```
- 
- **4.** Add any new parameters required to initialize your module to scripts.train.get_args. For instance:  
- ```python
-   parser.add_argument('--parameter1', type=int, default=32, help='Parameter1 required by MyModule')
-   ...
- ```
- **5.** Add an example configuration file to `tensornet/examples` that uses your model.  
- **6.** Make tests use your configuration file by adding a case to tests.utils.load_example_args. For instance:  
- ```python
- if model_name == "mymodule":
-        config_file = join(dirname(dirname(__file__)), "examples", "MyModule-QM9.yaml")
- ```
-
-At this point, if your module is missing some feature the tests will let you know, and you can add it. If you add a new feature to the package, please add a test for it.  
-
-### Code style
-
-We use [black](https://https://black.readthedocs.io/en/stable/). Please run `black` on your modified files before committing.  
-
-### Testing
-
-To run the tests, install the package and run `pytest` in the root directory of the repository. Tests are a good source of knowledge on how to use the different components of the package.  
-
+See [DEVELOPER.md](DEVELOPER.md) for how to add a new architecture, dataset or prior, the code style and how to run the tests.
