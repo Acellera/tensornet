@@ -72,6 +72,56 @@ To add a new dataset, you need to:
    The dataset must return torch-geometric `Data` objects, containing at least the keys `z` (atom types) and `pos` (atomic coordinates), as well as `y` (label), `neg_dy` (negative derivative of the label w.r.t atom coordinates) or both.
 
 
+Large datasets: memory-mapped storage
+-------------------------------------
+
+Most built-in datasets (ANI, SPICE, COMP6, MACEOFF, QM9q, Ace, GenentechTorsions) derive from :py:class:`tensornet.datasets.memdataset.MemmappedDataset`. It converts the raw data once into flat binary files and then reads each sample from disk on demand with ``numpy.memmap``, so the dataset does not need to fit in memory and can be shared by several dataloader workers.
+
+To use it, subclass ``MemmappedDataset``, set ``self.name``, and implement ``sample_iter``, which yields one ``torch_geometric.data.Data`` object per conformation:
+
+.. code:: python
+
+   import torch
+   from torch_geometric.data import Data
+   from tensornet.datasets.memdataset import MemmappedDataset
+
+
+   class MyDataset(MemmappedDataset):
+       def __init__(self, root, transform=None, pre_transform=None, pre_filter=None):
+           self.name = "MyDataset"  # prefix of the .mmap files in <root>/processed/
+           super().__init__(
+               root, transform, pre_transform, pre_filter, properties=("y", "neg_dy", "q")
+           )
+
+       @property
+       def raw_file_names(self):
+           return ["my_data.h5"]  # files expected in <root>/raw/
+
+       def download(self):
+           ...  # fetch the raw files if they are missing
+
+       def sample_iter(self, mol_ids=False):
+           for z, pos, energy, forces, charge in read_my_raw_files(self.raw_paths):
+               yield Data(
+                   z=torch.tensor(z, dtype=torch.long),
+                   pos=torch.tensor(pos, dtype=torch.float32),
+                   y=torch.tensor([[energy]]),
+                   neg_dy=torch.tensor(forces, dtype=torch.float32),
+                   q=torch.tensor(charge),
+               )
+
+The first time the dataset is created, ``process()`` calls ``sample_iter`` twice (once to count atoms and conformations, once to write the data) and stores the result in ``<root>/processed/<name>.<property>.mmap``. Later runs reuse these files.
+
+Things to keep in mind:
+
+- ``properties`` can be any subset of ``y`` (energy), ``neg_dy`` (forces), ``q`` (total charge), ``pq`` (partial charges) and ``dp`` (dipole moment), but ``y`` must always be included; loading fails otherwise.
+- Storage types are fixed: atomic numbers and total charges are stored as ``int8`` (so they must be at most 127), energies as ``float64``, and positions, forces, partial charges and dipoles as ``float32``.
+- The files are named only after ``self.name``. If your dataset has options that change its content (subsets, energy fields, filters), include them in the name, as ``Ace`` and ``MACEOFF`` do with a hash of their arguments. Otherwise a different configuration silently reuses the old files.
+- To rebuild the files, delete ``<root>/processed/``.
+
+Smaller datasets can also be loaded fully into memory: the ``Custom`` and ``HDF5`` datasets preload the data when it is smaller than ``--dataset-preload-limit`` (in MB, default 1024).
+
+
 Datasets and Atomref
 --------------------
 
