@@ -16,13 +16,6 @@ Documentation is available at https://torchmd-net.readthedocs.io
 - [TensorNet](https://arxiv.org/abs/2306.06482)
 - [TensorNet2](https://arxiv.org/abs/2601.00581)
 
-### Deprecated 
-
-- [Equivariant Transformer (ET)](https://arxiv.org/abs/2202.02541)
-- [Transformer (T)](https://arxiv.org/abs/2202.02541)
-- [Graph Neural Network (GN)](https://arxiv.org/abs/2212.07492)
-
-
 
 ## Installation  
 TorchMD-Net is available as a pip package as well as in [conda-forge](https://conda-forge.org/)
@@ -54,10 +47,10 @@ TorchMD-Net is installed using pip with `pip install -e .` to create an editable
 ## Usage
 Specifying training arguments can either be done via a configuration yaml file or through command line arguments directly. Several examples of architectural and training specifications for some models and datasets can be found in [examples/](https://github.com/torchmd/torchmd-net/tree/main/examples). Note that if a parameter is present both in the yaml file and the command line, the command line version takes precedence.
 GPUs can be selected by setting the `CUDA_VISIBLE_DEVICES` environment variable. Otherwise, the argument `--ngpus` can be used to select the number of GPUs to train on (-1, the default, uses all available GPUs or the ones specified in `CUDA_VISIBLE_DEVICES`). Keep in mind that the [GPU ID reported by nvidia-smi might not be the same as the one `CUDA_VISIBLE_DEVICES` uses](https://stackoverflow.com/questions/26123252/inconsistency-of-ids-between-nvidia-smi-l-and-cudevicegetname).  
-For example, to train the Equivariant Transformer on the QM9 dataset with the architectural and training hyperparameters described in the paper, one can run:
+For example, to train TensorNet on the QM9 dataset with the architectural and training hyperparameters in `examples/TensorNet-QM9.yaml`, one can run:
 ```shell
 mkdir output
-CUDA_VISIBLE_DEVICES=0 torchmd-train --conf torchmd-net/examples/ET-QM9.yaml --log-dir output/
+CUDA_VISIBLE_DEVICES=0 torchmd-train --conf torchmd-net/examples/TensorNet-QM9.yaml --log-dir output/
 ``` 
 Run `torchmd-train --help` to see all available options and their descriptions.
 
@@ -130,7 +123,7 @@ export MASTER_ADDR=hostname1
 export MASTER_PORT=12910
 
 mkdir -p output
-CUDA_VISIBLE_DEVICES=0,1 torchmd-train --conf torchmd-net/examples/ET-QM9.yaml.yaml --num-nodes 2 --log-dir output/
+CUDA_VISIBLE_DEVICES=0,1 torchmd-train --conf torchmd-net/examples/TensorNet-QM9.yaml --num-nodes 2 --log-dir output/
 ```
 
 - `NODE_RANK` : Integer indicating the node index. Must be `0` for the main node and incremented by one for each additional node.
@@ -172,42 +165,12 @@ url={https://openreview.net/forum?id=BEHlPdBZ2e}
 }
 ```
 
-#### Equivariant Transformer
-```
-@inproceedings{
-tholke2021equivariant,
-title={Equivariant Transformers for Neural Network based Molecular Potentials},
-author={Philipp Th{\"o}lke and Gianni De Fabritiis},
-booktitle={International Conference on Learning Representations},
-year={2022},
-url={https://openreview.net/forum?id=zNHzqZ9wrRB}
-}
-```
-
-#### Graph Network 
-
-```
-@article{Majewski2023,
-  title = {Machine learning coarse-grained potentials of protein thermodynamics},
-  volume = {14},
-  ISSN = {2041-1723},
-  url = {http://dx.doi.org/10.1038/s41467-023-41343-1},
-  DOI = {10.1038/s41467-023-41343-1},
-  number = {1},
-  journal = {Nature Communications},
-  publisher = {Springer Science and Business Media LLC},
-  author = {Majewski,  Maciej and Pérez,  Adrià and Th\"{o}lke,  Philipp and Doerr,  Stefan and Charron,  Nicholas E. and Giorgino,  Toni and Husic,  Brooke E. and Clementi,  Cecilia and Noé,  Frank and De Fabritiis,  Gianni},
-  year = {2023},
-  month = sep 
-}
-```
-
 ## Developer guide
 
 ### Implementing a new architecture
 
 To implement a new architecture, you need to follow these steps:  
- **1.** Create a new class in `torchmdnet.models` that inherits from `torch.nn.Model`. Follow TorchMD_ET as a template. This is a minimum implementation of a model:  
+ **1.** Create a new class in `torchmdnet.models` that inherits from `torch.nn.Model`. Follow TensorNet (`torchmdnet.models.tensornet`) as a template. This is a minimum implementation of a model:  
 ```python 
 class MyModule(nn.Module):
   def __init__(self, parameter1, parameter2):
@@ -241,7 +204,6 @@ class MyModule(nn.Module):
  ```python
      elif args["model"] == "mymodule":
         from torchmdnet.models.torchmd_mymodule import MyModule
-        is_equivariant = False # Set to True if your model is equivariant
         representation_model = MyModule(
             parameter1=args["parameter1"],
             parameter2=args["parameter2"],

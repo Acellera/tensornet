@@ -278,34 +278,22 @@ TensorNet is an equivariant model based on rank-2 Cartesian tensor representatio
 
 .. note:: TensorNet is referred to as "tensornet" in the :ref:`configuration-file`.
 	  
-Equivariant Transformer
-~~~~~~~~~~~~~~~~~~~~~~~
+TensorNet2
+~~~~~~~~~~
 
-The Equivariant Transformer (ET) is an equivariant neural network which uses both scalar and Cartesian vector representations. The distinctive feature of the ET in comparison to other Cartesian vector models such as PaiNN or EGNN is the use of a distance-dependent dot product attention mechanism, which achieved state-of-the-art performance on benchmark datasets at the time of publication. Furthermore, the analysis of attention weights allowed to extract insights on the interaction of different atomic species for the prediction of molecular energies and forces. The model also exhibits a low computational cost for inference and training in comparison to some of the most used NNPs in the literature.
+TensorNet2 combines TensorNet with an AIMNet2-style neutral charge equilibration procedure. It predicts per-atom charges, which can be used by the ``ScalarPlusWeightedCoulomb`` output model to add a Coulomb interaction to the energy.
 
-.. automodule:: torchmdnet.models.torchmd_et
+.. automodule:: torchmdnet.models.tensornet2
    :noindex:
 
-      
-.. note:: Equivariant Transformer is referred to as "equivariant-transformer" in the :ref:`configuration-file`.
-	  
-Graph Network
-~~~~~~~~~~~~~
-
-The graph network is an invariant model inspired on the SchNet and PhysNet architectures. The network was optimized to have satisfactory performance on coarse-grained proteins, allowing to build NNPs that correctly reproduce protein free energy landscapes. In contrast to the ET and TensorNet, the graph network only uses relative distances between atoms as geometrical information, which are invariant to translations, rotations and reflections. The distances are used by the model to learn a set of continuous filters that are applied to feature graph convolutions as in SchNet, progressively updating the intial atomic embeddings by means of residual connections.
-
-.. automodule:: torchmdnet.models.torchmd_gn
-   :noindex:
-
-
-.. note:: Graph Network is referred to as "graph-network" in the :ref:`configuration-file`.
+.. note:: TensorNet2 is referred to as "tensornet2" in the :ref:`configuration-file`.
 
 Implementing a new Architecture
 -------------------------------
 
 To implement a new architecture, you need to follow these steps:
 
-1. Create a new class in ``torchmdnet.models`` that inherits from ``torch.nn.Model``. Follow TorchMD_ET as a template. This is a minimum implementation of a model:
+1. Create a new class in ``torchmdnet.models`` that inherits from ``torch.nn.Model``. Follow TensorNet (``torchmdnet.models.tensornet``) as a template. This is a minimum implementation of a model:
 
     .. code-block:: python
 
@@ -335,7 +323,6 @@ To implement a new architecture, you need to follow these steps:
 
         elif args["model"] == "mymodule":
             from torchmdnet.models.torchmd_mymodule import MyModule
-            is_equivariant = False
             representation_model = MyModule(
                 parameter1=args["parameter1"],
                 parameter2=args["parameter2"],

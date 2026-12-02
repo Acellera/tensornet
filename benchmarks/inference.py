@@ -30,7 +30,7 @@ def load_example_args(model_name, remove_prior=False, config_file=None, **kwargs
                 dirname(dirname(__file__)), "examples", "TensorNet2-QM9.yaml"
             )
         else:
-            config_file = join(dirname(dirname(__file__)), "examples", "ET-QM9.yaml")
+            raise ValueError(f"Unknown model: {model_name}")
     with open(config_file, "r") as f:
         args = yaml.load(f, Loader=yaml.FullLoader)
     args["model"] = model_name

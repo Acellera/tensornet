@@ -15,12 +15,12 @@ GPUs can be selected by setting the `CUDA_VISIBLE_DEVICES` environment variable.
 
    Keep in mind that the `GPU ID reported by nvidia-smi might not be the same as the one CUDA_VISIBLE_DEVICES uses <https://stackoverflow.com/questions/26123252/inconsistency-of-ids-between-nvidia-smi-l-and-cudevicegetname>`_.
 
-For example, to train the Equivariant Transformer on the QM9 dataset with the architectural and training hyperparameters described in the paper, one can run
+For example, to train TensorNet on the QM9 dataset with the architectural and training hyperparameters in ``examples/TensorNet-QM9.yaml``, one can run
 
 .. code:: bash
 
     mkdir output
-    CUDA_VISIBLE_DEVICES=0 torchmd-train --conf torchmd-net/examples/ET-QM9.yaml --log-dir output/
+    CUDA_VISIBLE_DEVICES=0 torchmd-train --conf torchmd-net/examples/TensorNet-QM9.yaml --log-dir output/
 
 Run `torchmd-train --help` to see all available options and their descriptions.
 
@@ -147,7 +147,7 @@ In order to train models on multiple nodes some environment variables have to be
     export MASTER_PORT=12910
 
     mkdir -p output
-    CUDA_VISIBLE_DEVICES=0,1 torchmd-train --conf torchmd-net/examples/ET-QM9.yaml.yaml --num-nodes 2 --log-dir output/
+    CUDA_VISIBLE_DEVICES=0,1 torchmd-train --conf torchmd-net/examples/TensorNet-QM9.yaml --num-nodes 2 --log-dir output/
 
 - ``NODE_RANK`` : Integer indicating the node index. Must be `0` for the main node and incremented by one for each additional node.
 - ``MASTER_ADDR`` : Hostname or IP address of the main node. The same for all involved nodes.

@@ -39,41 +39,6 @@ TensorNet
     }
 
 
-Equivariant Transformer
-~~~~~~~~~~~~~~
-
-.. code-block:: bibtex
-
-    @inproceedings{
-    tholke2021equivariant,
-    title={Equivariant Transformers for Neural Network based Molecular Potentials},
-    author={Philipp Th{\"o}lke and Gianni De Fabritiis},
-    booktitle={International Conference on Learning Representations},
-    year={2022},
-    url={https://openreview.net/forum?id=zNHzqZ9wrRB}
-    }
-
-
-Graph Network
-~~~~~~~~~~~~~
-
-.. code-block:: bibtex
-
-  @article{Majewski2023,
-  title = {Machine learning coarse-grained potentials of protein thermodynamics},
-  volume = {14},
-  ISSN = {2041-1723},
-  url = {http://dx.doi.org/10.1038/s41467-023-41343-1},
-  DOI = {10.1038/s41467-023-41343-1},
-  number = {1},
-  journal = {Nature Communications},
-  publisher = {Springer Science and Business Media LLC},
-  author = {Majewski,  Maciej and Pérez,  Adrià and Th\"{o}lke,  Philipp and Doerr,  Stefan and Charron,  Nicholas E. and Giorgino,  Toni and Husic,  Brooke E. and   Clementi,  Cecilia and Noé,  Frank and De Fabritiis,  Gianni},
-  year = {2023},
-  month = sep 
-  }
-
-
 .. toctree::
    :hidden:
       

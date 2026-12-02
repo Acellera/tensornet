@@ -419,7 +419,7 @@ class TorchMD_Net(nn.Module):
         A model that takes as input the atomic numbers, positions, batch indices, and optionally
         charges and spins. It must return a tuple of the form (x, v, z, pos, batch), where x
         are the atom features, v are the vector features (if any), z are the atomic numbers,
-        pos are the positions, and batch are the batch indices. See TorchMD_ET for more details.
+        pos are the positions, and batch are the batch indices. See TensorNet for more details.
     output_model : nn.Module
         A model that takes as input the atom features, vector features (if any), atomic numbers,
         positions, and batch indices. See OutputModel for more details.
