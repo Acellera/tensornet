@@ -1,7 +1,7 @@
 # AceFF
 
 
-Pretained AceFF models are available for use with TensorNet.
+Pretrained AceFF models are available for use with TensorNet.
 
 The models can be downloaded from HuggingFace https://huggingface.co/collections/Acellera/aceff-machine-learning-potentials
 
@@ -18,9 +18,11 @@ model_file_path = hf_hub_download(
 
 model = load_model(model_file_path, derivative=True)
 
-z = torch.tensor([1, 1, 8], dtype=torch.long)
-pos = torch.rand(3, 3)
-energy, forces = model(z, pos)
+z = torch.tensor([8, 1, 1], dtype=torch.long)  # water
+pos = torch.tensor([[0.0, 0.0, 0.0], [0.757, 0.586, 0.0], [-0.757, 0.586, 0.0]])
+batch = torch.zeros(3, dtype=torch.long)
+q = torch.zeros(1)  # total charge of each molecule, needed by AceFF-2 models
+energy, forces = model(z, pos, batch, q=q)
 
 ```
 
