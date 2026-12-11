@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/Acellera/tensornet/actions/workflows/workflow.yml"><img src="https://github.com/Acellera/tensornet/actions/workflows/workflow.yml/badge.svg" alt="CI/CD"></a>
+  <a href="https://acellera.github.io/tensornet/"><img src="https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg" alt="Documentation"></a>
   <a href="https://huggingface.co/Acellera"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20models-AceFF-yellow.svg" alt="Pretrained models on Hugging Face"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-blue.svg" alt="Python 3.10+">
@@ -133,7 +134,7 @@ CUDA_VISIBLE_DEVICES=0,1 tensornet-train --conf examples/TensorNet-QM9.yaml --nu
 
 ## Documentation
 
-The documentation sources are in [docs/source](docs/source). To build the HTML pages locally:
+Documentation is available at https://acellera.github.io/tensornet/. To build it locally from [docs/source](docs/source):
 
 ```bash
 pip install -r docs/requirements.txt

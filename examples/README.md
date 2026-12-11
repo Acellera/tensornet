@@ -38,4 +38,4 @@ energies, forces = model(z, pos, batch)
 
 The example `openmm-integration.py` shows how to run an MD simulation using a pretrained TensorNet module as a force field.
 The connection between OpenMM and TensorNet is done via [OpenMM-Torch](https://github.com/openmm/openmm-torch).
-See the [documentation](../docs/source/models.rst#integration-with-md-packages) for more details on this integration.
+See the [documentation](https://acellera.github.io/tensornet/models.html#integration-with-md-packages) for more details on this integration.
