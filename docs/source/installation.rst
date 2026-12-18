@@ -1,7 +1,13 @@
 Installation
 ============
 
-TensorNet is not yet published on PyPI or conda-forge. Install it from source:
+Install TensorNet from PyPI:
+
+.. code-block:: shell
+
+   pip install acellera-tensornet
+
+Or install it from source:
 
 .. code-block:: shell
 

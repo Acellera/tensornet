@@ -19,7 +19,13 @@ TensorNet is based on [TorchMD-Net](https://github.com/torchmd/torchmd-net).
 
 ## Installation
 
-TensorNet is not yet published on PyPI or conda-forge. Install it from source:
+Install TensorNet from PyPI:
+
+```sh
+pip install acellera-tensornet
+```
+
+Or install it from source:
 
 ```sh
 git clone https://github.com/Acellera/tensornet.git

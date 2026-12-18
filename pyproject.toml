@@ -1,5 +1,5 @@
 [project]
-name = "tensornet"
+name = "acellera-tensornet"
 description = "TensorNet provides state-of-the-art neural network potentials for molecular systems"
 authors = [{ name = "Acellera", email = "info@acellera.com" }]
 readme = "README.md"
