@@ -4,3 +4,5 @@ prune examples
 prune tests
 exclude .readthedocs.yaml
 exclude Makefile
+prune .github
+exclude .gitignore
