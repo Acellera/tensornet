@@ -12,7 +12,7 @@ classifiers = [
 ]
 dependencies = [
   "h5py",
-  "torch",
+  "torch<2.16",  # 2.16 removed torch.jit.script, which torch_geometric 2.8.1 calls on import
   "torch_geometric",
   "lightning",
   "tqdm",
